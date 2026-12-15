@@ -280,6 +280,10 @@ git check-ignore -v assets/audio/vo/intro-pembuka.wav   # harus kosong (tidak di
 
 Push ke `main` otomatis memicu workflow `render`, **hanya untuk composition yang berubah**.
 
+Repo ini **publik**, jadi menit GitHub Actions untuk runner standar tidak dipotong dari kuota
+(kuota gratis 2.000 menit/bulan hanya berlaku untuk repo privat). Artifact tetap disimpan
+7 hari sesuai `retention-days` di workflow.
+
 ```bash
 gh run list --limit 5
 gh run watch            # ikuti run terbaru sampai selesai
