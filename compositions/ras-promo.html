@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1" />
+<title>Rezky Agent Skill — quality gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0c1017; }
+  img { display: block; }
+  i { font-style: normal; }
+
+  #root {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0c1017;
+    color: #e6edf3;
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-weight: 400;
+  }
+
+  /* ---------- persistent background ---------- */
+  #bg { position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(1200px 1400px at 50% -8%, #131c29 0%, #0d1117 45%, #0c1017 100%); }
+  #bg-grid { position: absolute; left: -200px; right: -200px; top: -200px; bottom: -200px; z-index: 1;
+    background-image:
+      linear-gradient(rgba(48,54,61,.42) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(48,54,61,.42) 1px, transparent 1px);
+    background-size: 60px 60px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 36%, #000 0%, rgba(0,0,0,.55) 45%, transparent 74%);
+    mask-image: radial-gradient(ellipse at 50% 36%, #000 0%, rgba(0,0,0,.55) 45%, transparent 74%);
+    opacity: .85; }
+  .glow { position: absolute; z-index: 2; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+  #glow-blue { width: 780px; height: 780px; left: -260px; top: -180px;
+    background: radial-gradient(circle, rgba(47,129,247,.36) 0%, rgba(47,129,247,0) 70%); }
+  #glow-purple { width: 820px; height: 820px; right: -300px; bottom: -240px;
+    background: radial-gradient(circle, rgba(163,113,247,.30) 0%, rgba(163,113,247,0) 70%); }
+
+  /* ---------- persistent top bar + progress ---------- */
+  #topbar { position: absolute; left: 0; right: 0; top: 0; height: 108px; z-index: 50;
+    display: flex; align-items: center; gap: 18px; padding: 0 40px;
+    background: rgba(13,17,23,.92); border-bottom: 1px solid #30363d; }
+  .ghmark { fill: #e6edf3; flex: 0 0 auto; }
+  .tb-path { font-family: "Geist Mono", ui-monospace, monospace; font-size: 26px; color: #8b949e; white-space: nowrap; }
+  .tb-path b { color: #e6edf3; font-weight: 600; }
+  .tb-star { margin-left: auto; background: #238636; border: 1px solid rgba(240,246,252,.14); color: #ffffff;
+    font-size: 26px; font-weight: 600; padding: 12px 24px; border-radius: 10px; white-space: nowrap; }
+  #progress { position: absolute; left: 0; right: 0; top: 108px; height: 4px; z-index: 51; background: #21262d; }
+  #progress-fill { width: 100%; height: 100%; transform-origin: 0 50%;
+    background: linear-gradient(90deg, #58a6ff, #a371f7); }
+
+  /* ---------- captions ---------- */
+  #caps { position: absolute; left: 48px; right: 48px; top: 1552px; height: 250px; z-index: 60; }
+  .cap { position: absolute; left: 0; right: 0; top: 34px; min-height: 182px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 22px 38px; background: rgba(22,27,34,.94); border: 1px solid #30363d; border-radius: 24px;
+    font-size: 40px; line-height: 1.28; font-weight: 500; color: #e6edf3;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45); visibility: hidden; opacity: 0; }
+  .cap .b { color: #58a6ff; }
+  .cap .g { color: #3fb950; }
+  .cap .p { color: #a371f7; }
+  .cap .o { color: #d29922; }
+  .cap .r { color: #ff7b72; }
+
+  /* ---------- shared scene scaffolding ---------- */
+  .seg { position: absolute; inset: 0; z-index: 10; }
+  .stage { position: absolute; inset: 0; overflow: hidden; }
+  .cam { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .kicker { position: absolute; left: 64px; top: 146px; z-index: 5;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 26px; letter-spacing: .14em; }
+  h2.big { position: absolute; left: 64px; top: 186px; z-index: 5;
+    font-size: 74px; font-weight: 700; letter-spacing: -.035em; line-height: 1.04; color: #e6edf3; }
+  .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .07em; }
+  .wi { display: inline-block; }
+
+  /* ================= S1 : hook ================= */
+  .s1w { position: absolute; left: 64px; top: 196px; width: 952px; z-index: 6;
+    font-size: 92px; font-weight: 700; letter-spacing: -.035em; line-height: 1.04; color: #e6edf3; }
+  .s1w .hl2 { display: block; color: #58a6ff; }
+  #s1-qm { position: absolute; right: -30px; top: 470px; z-index: 3;
+    font-size: 760px; font-weight: 800; line-height: 1; color: rgba(248,81,73,.07); }
+  .s1-orbit { position: absolute; inset: 0; z-index: 5; perspective: 1700px; transform-style: preserve-3d; }
+  .docard { position: absolute; width: 226px; height: 290px; box-sizing: border-box;
+    background: #161b22; border: 1px solid #30363d; border-radius: 18px; padding: 20px;
+    box-shadow: 0 34px 70px rgba(0,0,0,.5); }
+  .d1 { left: 60px; top: 560px; border-top: 4px solid #f85149; }
+  .d2 { left: 300px; top: 505px; border-top: 4px solid #d29922; }
+  .d3 { left: 560px; top: 572px; border-top: 4px solid #3fb950; }
+  .d4 { left: 800px; top: 500px; border-top: 4px solid #58a6ff; }
+  .dfile { display: flex; align-items: center; gap: 10px; }
+  .ftag { font-family: "Geist Mono", ui-monospace, monospace; font-size: 15px; font-weight: 600;
+    padding: 4px 9px; border-radius: 7px; background: #21262d; }
+  .ftag.r { color: #ff7b72; } .ftag.o { color: #e3b341; } .ftag.g { color: #56d364; } .ftag.b { color: #79c0ff; }
+  .dname { font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; color: #e6edf3; }
+  .dlines { margin-top: 18px; }
+  .dlines i { display: block; height: 9px; border-radius: 5px; background: #30363d; margin-top: 11px; }
+  .dlines i:nth-child(1) { width: 88%; }
+  .dlines i:nth-child(2) { width: 68%; }
+  .dlines i:nth-child(3) { width: 94%; }
+  .dlines i:nth-child(4) { width: 76%; }
+  .dlines i:nth-child(5) { width: 84%; }
+  .dlines i:nth-child(6) { width: 54%; }
+  .dlines i.err { background: #f85149; width: 62%; }
+  #s1-q { position: absolute; left: 60px; right: 60px; top: 1000px; z-index: 6;
+    text-align: center; font-size: 72px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
+    color: #f85149; padding: 24px 18px; border: 3px solid #f85149; border-radius: 18px;
+    background: rgba(248,81,73,.08); }
+  #s1-foot { position: absolute; left: 0; right: 0; top: 1222px; z-index: 6; text-align: center;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 23px; color: #8b949e; }
+
+  /* ================= S2 : 4 ways AI fails ================= */
+  .s2h .hl2 { display: block; color: #f85149; }
+  .icard { position: absolute; width: 476px; height: 456px; box-sizing: border-box;
+    background: #161b22; border: 1px solid #30363d; border-radius: 20px; padding: 22px;
+    display: flex; flex-direction: column; box-shadow: 0 34px 70px rgba(0,0,0,.45); }
+  #ic1 { left: 44px; top: 384px; }
+  #ic2 { left: 560px; top: 384px; }
+  #ic3 { left: 44px; top: 864px; }
+  #ic4 { left: 560px; top: 864px; }
+  .ihead { display: flex; align-items: center; justify-content: space-between; }
+  .ecode { font-family: "Geist Mono", ui-monospace, monospace; font-size: 20px; font-weight: 600;
+    letter-spacing: .12em; color: #ff7b72; }
+  .ebulb { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #f85149; color: #ff7b72;
+    font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .eviz { margin-top: 14px; height: 236px; box-sizing: border-box; background: #0d1117;
+    border: 1px solid #21262d; border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow: hidden; }
+  .el { font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; color: #c9d1d9; }
+  .ok { color: #56d364; }
+  .bad { color: #ff7b72; }
+  .etbl { display: flex; flex-direction: column; gap: 10px; }
+  .trow { display: flex; gap: 10px; }
+  .tcell { flex: 1; text-align: center; font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px;
+    padding: 12px 8px; border-radius: 9px; background: #161b22; border: 1px solid #30363d; color: #e6edf3; }
+  .tcell.bad { border-color: rgba(248,81,73,.55); color: #ff7b72; background: rgba(248,81,73,.08); }
+  .tcell.ok { border-color: rgba(63,185,80,.5); color: #56d364; background: rgba(63,185,80,.08); }
+  .efile { width: 96px; height: 118px; border-radius: 10px; border: 2px dashed #f85149; color: #ff7b72;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 28px; font-weight: 700; }
+  .ebar { display: flex; align-items: center; gap: 10px; }
+  .ebar i { display: block; height: 10px; border-radius: 5px; background: #f85149; }
+  .ebar span { font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; color: #8b949e; }
+  .ecap { margin-top: 14px; font-size: 30px; font-weight: 600; letter-spacing: -.01em; color: #e6edf3; }
+
+  /* ================= S3 : reveal ================= */
+  .s3-k { color: #3fb950; }
+  #s3-mark { position: absolute; left: 470px; top: 196px; width: 140px; height: 140px; z-index: 6;
+    border-radius: 50%; background: #161b22; border: 1px solid #30363d;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  #s3-title { position: absolute; left: 0; right: 0; top: 362px; z-index: 6; text-align: center;
+    font-size: 92px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; color: #e6edf3; }
+  #s3-sub { position: absolute; left: 0; right: 0; top: 486px; z-index: 6; text-align: center;
+    font-size: 30px; color: #8b949e; }
+  #s3-repo { position: absolute; left: 100px; top: 556px; z-index: 6; width: 880px; box-sizing: border-box;
+    background: #161b22; border: 1px solid #30363d; border-radius: 18px; padding: 26px 34px; overflow: hidden; }
+  .rhead { display: flex; align-items: center; gap: 14px; }
+  .rhead .ghmark { width: 34px; height: 34px; }
+  .rowner { font-family: "Geist Mono", ui-monospace, monospace; font-size: 25px; color: #8b949e; }
+  .rrepo { font-family: "Geist Mono", ui-monospace, monospace; font-size: 27px; font-weight: 600; color: #58a6ff; }
+  .rbadge { font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; color: #8b949e;
+    border: 1px solid #30363d; border-radius: 999px; padding: 5px 14px; margin-left: 6px; }
+  .rstars { margin-left: auto; font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; font-weight: 600;
+    color: #3fb950; border: 1px solid rgba(63,185,80,.45); background: rgba(63,185,80,.1);
+    border-radius: 9px; padding: 7px 14px; white-space: nowrap; }
+  .rdesc { margin-top: 16px; font-size: 25px; line-height: 1.4; color: #8b949e; }
+  .rbadges { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+  .rbadges span { font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; color: #79c0ff;
+    background: rgba(56,139,253,.15); border: 1px solid rgba(56,139,253,.4); border-radius: 999px; padding: 7px 16px; white-space: nowrap; }
+  .rfoot { margin-top: 18px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; color: #8b949e; }
+  .sheen { position: absolute; inset: 0; z-index: 8; pointer-events: none; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.09) 50%, transparent 60%); }
+  #s3-with { position: absolute; left: 0; right: 0; top: 906px; z-index: 6; text-align: center;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 20px; letter-spacing: .18em; color: #8b949e; }
+  #s3-runtimes { position: absolute; left: 0; right: 0; top: 946px; z-index: 6; display: flex; justify-content: center; gap: 14px; }
+  .ww { display: inline-flex; align-items: center; gap: 10px; padding: 11px 22px; border-radius: 999px;
+    border: 1px solid #30363d; background: #161b22; font-size: 25px; font-weight: 500; color: #e6edf3; white-space: nowrap; }
+  .ww .wd { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .wd.cc { background: #d97757; } .wd.oc { background: #e6edf3; } .wd.cx { background: #10a37f; } .wd.cu { background: #8b949e; }
+  .rshot { position: absolute; width: 450px; height: 290px; box-sizing: border-box; z-index: 6;
+    border-radius: 14px; overflow: hidden; border: 1px solid #30363d; background: #161b22;
+    box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+  .rshot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  #rs1 { left: 75px; top: 1036px; }
+  #rs2 { left: 555px; top: 1036px; }
+
+  /* ================= S4 : tiers ================= */
+  .s4-k { color: #a371f7; }
+  .tier { position: absolute; left: 60px; width: 960px; height: 250px; box-sizing: border-box;
+    display: flex; align-items: center; gap: 22px; padding: 26px 30px 26px 34px;
+    background: #161b22; border: 1px solid #30363d; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 26px 60px rgba(0,0,0,.38); }
+  .tier::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--ac); }
+  #t1 { top: 350px; --ac: #8b949e; }
+  #t2 { top: 618px; --ac: #58a6ff; }
+  #t3 { top: 886px; --ac: #a371f7; }
+  #t4 { top: 1154px; --ac: #d29922; }
+  .tnum { flex: 0 0 54px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 24px; font-weight: 600; color: var(--ac); }
+  .tmain { flex: 1; min-width: 0; }
+  .tname { font-size: 50px; font-weight: 700; letter-spacing: -.025em; line-height: 1.05; color: #e6edf3; }
+  .tlede { margin-top: 6px; font-size: 24px; line-height: 1.3; color: #8b949e; }
+  .tbars { display: flex; gap: 8px; margin-top: 14px; }
+  .tbars i { display: block; width: 46px; height: 8px; border-radius: 4px; background: #21262d; }
+  .tbars i.on { background: var(--ac); }
+  .trail { flex: 0 0 auto; font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; color: #8b949e;
+    border: 1px solid #30363d; border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
+
+  /* ================= S5 : five phases ================= */
+  .s5-k { color: #3fb950; }
+  #s5-line { position: absolute; left: 126px; top: 468px; width: 4px; height: 920px; z-index: 4;
+    background: linear-gradient(180deg, #58a6ff, #a371f7 50%, #f778ba); transform-origin: 50% 0; }
+  .phase { position: absolute; left: 0; width: 1080px; height: 212px; }
+  #ph1 { top: 366px; --ac: #58a6ff; }
+  #ph2 { top: 596px; --ac: #a371f7; }
+  #ph3 { top: 826px; --ac: #3fb950; }
+  #ph4 { top: 1056px; --ac: #d29922; }
+  #ph5 { top: 1286px; --ac: #f778ba; }
+  .ph-dot { position: absolute; left: 96px; top: 74px; width: 64px; height: 64px; border-radius: 50%;
+    background: #0d1117; border: 2px solid var(--ac); color: var(--ac);
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px #0c1017; }
+  .ph-card { position: absolute; left: 200px; top: 0; width: 820px; height: 212px; box-sizing: border-box;
+    background: #161b22; border: 1px solid #30363d; border-radius: 18px; padding: 22px 28px; }
+  .ph-card h3 { font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: #e6edf3; }
+  .ph-card p { margin-top: 6px; font-size: 24px; line-height: 1.3; color: #8b949e; }
+  .ph-tags { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .pt { font-family: "Geist Mono", ui-monospace, monospace; font-size: 17px; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid #30363d; color: #8b949e; white-space: nowrap; }
+  .pt.g { color: #56d364; border-color: rgba(63,185,80,.4); background: rgba(63,185,80,.1); }
+  .pt.b { color: #79c0ff; border-color: rgba(56,139,253,.4); background: rgba(56,139,253,.1); }
+  .pt.o { color: #e3b341; border-color: rgba(210,153,34,.4); background: rgba(210,153,34,.1); }
+  .pt.p { color: #bc8cff; border-color: rgba(163,113,247,.4); background: rgba(163,113,247,.1); }
+  .pt.r { color: #ff7b72; border-color: rgba(248,81,73,.4); background: rgba(248,81,73,.1); }
+
+  /* ================= S6 : scoring ================= */
+  .s6-k { color: #58a6ff; }
+  #s6-sub2 { position: absolute; left: 64px; top: 274px; z-index: 5;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 23px; color: #8b949e; letter-spacing: .04em; }
+  #s6-panel { position: absolute; left: 60px; top: 330px; width: 960px; height: 560px; box-sizing: border-box;
+    z-index: 6; background: #161b22; border: 1px solid #30363d; border-radius: 20px; padding: 32px 40px;
+    box-shadow: 0 34px 70px rgba(0,0,0,.45); }
+  .phead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px;
+    font-family: "Geist Mono", ui-monospace, monospace; }
+  .phead span { font-size: 22px; letter-spacing: .16em; color: #8b949e; }
+  .phead b { font-size: 26px; color: #e6edf3; font-weight: 600; }
+  .srow { margin-bottom: 20px; }
+  .sline { display: flex; justify-content: space-between; align-items: baseline; }
+  .slabel { font-size: 27px; font-weight: 500; color: #e6edf3; }
+  .slabel i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 10px; background: var(--ac); }
+  .sval { font-family: "Geist Mono", ui-monospace, monospace; font-size: 23px; color: var(--ac); }
+  .strack { height: 14px; margin-top: 9px; border-radius: 7px; background: #21262d; overflow: hidden; }
+  .sfill { height: 100%; width: 100%; border-radius: 7px; background: var(--ac); transform-origin: 0 50%; }
+  #sr1 { --ac: #58a6ff; } #sr2 { --ac: #3fb950; } #sr3 { --ac: #a371f7; } #sr4 { --ac: #d29922; } #sr5 { --ac: #f778ba; }
+  #sr1 .sfill { width: 100%; } #sr2 .sfill { width: 83.3%; } #sr3 .sfill { width: 66.7%; } #sr4 .sfill { width: 50%; } #sr5 .sfill { width: 33.3%; }
+  #s6-gate { position: absolute; left: 60px; top: 920px; width: 420px; height: 420px; z-index: 6;
+    box-sizing: border-box; background: #161b22; border: 1px solid #30363d; border-radius: 20px; }
+  #s6-ring { position: absolute; left: 85px; top: 30px; }
+  .gate-center { position: absolute; left: 0; right: 0; top: 114px; text-align: center; }
+  #gate-num { font-size: 72px; font-weight: 800; letter-spacing: -.03em; color: #e6edf3; line-height: 1; }
+  .gate-center em { font-style: normal; font-family: "Geist Mono", ui-monospace, monospace; font-size: 24px; color: #8b949e; }
+  #s6-gate-label { position: absolute; left: 0; right: 0; top: 318px; text-align: center;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; letter-spacing: .2em; color: #3fb950; }
+  #s6-gate-pass { position: absolute; left: 0; right: 0; top: 356px; text-align: center;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 17px; color: #8b949e; }
+  #s6-check { position: absolute; left: 500px; top: 920px; width: 540px; height: 420px; z-index: 5;
+    box-sizing: border-box; border: 2px dashed #30363d; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 25px; color: #8b949e; }
+  #s6-fail { position: absolute; left: 500px; top: 920px; width: 540px; height: 420px; z-index: 7;
+    box-sizing: border-box; background: rgba(248,81,73,.08); border: 2px solid #f85149; border-radius: 20px;
+    padding: 34px; box-shadow: 0 30px 80px rgba(248,81,73,.18); }
+  .fail-badge { width: 92px; height: 92px; border-radius: 50%; border: 2px solid #f85149; color: #ff7b72;
+    font-size: 60px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .fail-big { margin-top: 20px; font-size: 58px; font-weight: 800; letter-spacing: -.03em; color: #ff7b72; line-height: 1.05; }
+  .fail-sub { margin-top: 10px; font-size: 27px; color: #e6edf3; opacity: .86; }
+  .fail-chips { display: flex; gap: 10px; margin-top: 22px; }
+  .fchip { font-family: "Geist Mono", ui-monospace, monospace; font-size: 20px; padding: 7px 16px; border-radius: 999px;
+    border: 1px solid #30363d; color: #8b949e; }
+  .fchip.red { color: #ff7b72; border-color: rgba(248,81,73,.5); background: rgba(248,81,73,.1); }
+
+  /* ================= S7 : coverage ================= */
+  .s7-k { color: #3fb950; }
+  #s7-title .g { color: #3fb950; }
+  #s7-grid { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 5; perspective: 1500px; }
+  .dom { position: absolute; width: 188px; height: 134px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 8px;
+    background: #161b22; border: 1px solid #30363d; border-top: 4px solid var(--c); border-radius: 14px;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; font-weight: 500;
+    color: #e6edf3; letter-spacing: -.01em; box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+  .dom.sm { font-size: 15.5px; }
+  .dom:nth-child(5n+1) { --c: #58a6ff; } .dom:nth-child(5n+2) { --c: #3fb950; }
+  .dom:nth-child(5n+3) { --c: #a371f7; } .dom:nth-child(5n+4) { --c: #d29922; }
+  .dom:nth-child(5n+5) { --c: #f778ba; }
+  .dom:nth-child(13) { --c: #ff7b72; }
+  #s7-art { position: absolute; left: 50px; right: 50px; top: 768px; z-index: 6; text-align: center; }
+  #s7-artlabel { font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; letter-spacing: .18em; color: #8b949e; }
+  #s7-achs { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+  .ach { font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; padding: 10px 20px; border-radius: 10px;
+    border: 1px solid #30363d; background: #161b22; color: #e6edf3; white-space: nowrap; }
+  #s7-eval { position: absolute; left: 60px; top: 892px; width: 960px; height: 252px; box-sizing: border-box; z-index: 6;
+    background: linear-gradient(135deg, rgba(63,185,80,.16), rgba(63,185,80,.04));
+    border: 1px solid rgba(63,185,80,.55); border-radius: 20px; padding: 22px 32px;
+    display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .eval-row { display: flex; align-items: center; gap: 24px; }
+  #s7-num { font-size: 118px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: #3fb950; }
+  .eval-txt { display: flex; flex-direction: column; gap: 4px; }
+  .eval-txt b { font-size: 44px; font-weight: 700; letter-spacing: -.02em; color: #e6edf3; line-height: 1.1; }
+  .eval-txt span { font-size: 24px; color: #8b949e; }
+  .eval-ci { margin-left: auto; font-family: "Geist Mono", ui-monospace, monospace; font-size: 20px; font-weight: 600;
+    color: #3fb950; border: 1px solid rgba(63,185,80,.5); border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
+  #s7-cmd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 23px; color: #7ee787;
+    background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 11px 18px; white-space: nowrap; }
+  #s7-cmd i { color: #8b949e; }
+  #s7-stats { position: absolute; left: 50px; right: 50px; top: 1176px; z-index: 6; display: flex; justify-content: center; gap: 10px; }
+  .sstat { font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; padding: 10px 18px; border-radius: 999px;
+    border: 1px solid #30363d; background: #161b22; color: #8b949e; white-space: nowrap; }
+  .sstat b { color: #e6edf3; font-weight: 600; }
+
+  /* ================= S8 : output contract + CTA ================= */
+  .s8-k { color: #a371f7; }
+  .blk { position: absolute; left: 60px; width: 960px; height: 146px; box-sizing: border-box; z-index: 6;
+    display: flex; align-items: center; gap: 24px; padding: 20px 30px;
+    background: #161b22; border: 1px solid #30363d; border-radius: 18px; }
+  #b1 { top: 296px; } #b2 { top: 456px; } #b3 { top: 616px; } #b4 { top: 776px; }
+  .bnum { flex: 0 0 44px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 24px; font-weight: 600; color: #58a6ff; }
+  .btext { flex: 1; min-width: 0; }
+  .blk h3 { font-size: 36px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: #e6edf3; }
+  .blk p { margin-top: 5px; font-size: 22px; line-height: 1.3; color: #8b949e; }
+  .bcheck { flex: 0 0 46px; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%;
+    border: 2px solid #3fb950; color: #3fb950; font-size: 26px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; }
+  #s8-install { position: absolute; left: 60px; top: 956px; width: 960px; height: 176px; box-sizing: border-box; z-index: 6;
+    background: #010409; border: 1px solid #30363d; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 26px 60px rgba(0,0,0,.5); }
+  .term-head { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 22px;
+    background: #161b22; border-bottom: 1px solid #30363d; }
+  .term-head i { display: block; width: 11px; height: 11px; border-radius: 50%; background: #30363d; }
+  .term-title { margin-left: 8px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; color: #8b949e; }
+  .term-body { padding: 26px 28px 0; white-space: nowrap;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 26px; color: #e6edf3; }
+  .term-body .prompt { color: #58a6ff; }
+  #s8-cmd { display: inline-block; clip-path: inset(0 100% 0 0); }
+  #s8-cur { display: inline-block; width: 14px; height: 30px; background: #58a6ff; vertical-align: -4px; margin-left: 6px; }
+  #s8-chips { position: absolute; left: 60px; top: 1152px; z-index: 6; display: flex; gap: 12px; }
+  .schip { display: inline-flex; align-items: center; gap: 10px; font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 22px; padding: 10px 20px; border-radius: 999px; border: 1px solid #30363d; background: #161b22; color: #e6edf3; white-space: nowrap; }
+  .schip i { display: block; width: 11px; height: 11px; border-radius: 50%; }
+  .schip.mi i { background: #3fb950; } .schip.vv i { background: #58a6ff; } .schip.py i { background: #d29922; }
+  #s8-cta { position: absolute; left: 60px; top: 1226px; width: 960px; z-index: 6; display: flex; align-items: center; gap: 24px; }
+  #s8-cta .ghmark { width: 88px; height: 88px; }
+  .cta-name { font-size: 72px; font-weight: 800; letter-spacing: -.035em; line-height: 1.04;
+    background: linear-gradient(90deg, #58a6ff, #a371f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cta-sub { margin-top: 8px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; color: #8b949e; }
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="octo" viewBox="0 0 24 24">
+    <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 2.9-.39c.98 0 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+  </symbol>
+</svg>
+
+<div id="root" data-composition-id="ras-promo" data-start="0" data-duration="60" data-width="1080" data-height="1920" data-fps="60">
+
+  <div id="bg"></div>
+  <div id="bg-grid"></div>
+  <div class="glow" id="glow-blue"></div>
+  <div class="glow" id="glow-purple"></div>
+
+  <div id="topbar">
+    <svg class="ghmark" width="46" height="46" viewBox="0 0 24 24"><use href="#octo"/></svg>
+    <span class="tb-path">Rezkymaulanaidh / <b>rezky-agent-skill</b></span>
+    <span class="tb-star">★ Star 4</span>
+  </div>
+  <div id="progress"><div id="progress-fill"></div></div>
+
+  <div id="caps">
+    <div class="cap" id="c1">AI bisa bikin dokumen dalam <span class="b">3 menit</span>.</div>
+    <div class="cap" id="c2">Tapi… <span class="r">layak dikirim?</span></div>
+    <div class="cap" id="c3">Sitasi ada, <span class="r">isinya kebalik</span>.</div>
+    <div class="cap" id="c4">Angka nyambung ke <span class="r">kolom salah</span>.</div>
+    <div class="cap" id="c5">File <span class="r">nggak bisa dibuka</span>.</div>
+    <div class="cap" id="c6">Paragraf pede, <span class="r">satu sumber lemah</span>.</div>
+    <div class="cap" id="c7">Kenalin — <span class="b">Rezky Agent Skill</span>.</div>
+    <div class="cap" id="c8">Quality gate buat kerjaan yang <span class="g">dinilai orang lain</span>.</div>
+    <div class="cap" id="c9">Claude Code · OpenCode · Codex · Cursor</div>
+    <div class="cap" id="c10">Empat <span class="p">tier</span>.</div>
+    <div class="cap" id="c11">Typo? <span class="b">Skip</span>. Catatan pendek? <span class="b">Light</span>.</div>
+    <div class="cap" id="c12">Laporan, deck, budget? <span class="p">Standard</span>.</div>
+    <div class="cap" id="c13">Thesis, security review? <span class="o">Deep</span>.</div>
+    <div class="cap" id="c14">Lima <span class="g">fase</span>.</div>
+    <div class="cap" id="c15">Scope → <span class="b">riset satu baris per klaim</span></div>
+    <div class="cap" id="c16">Verify: label <span class="g">V</span> · <span class="b">S</span> · <span class="o">A</span> · <span class="p">U</span></div>
+    <div class="cap" id="c17">Build → <span class="p">modul domain</span></div>
+    <div class="cap" id="c18">Audit → <span class="g">skor pakai rubrik</span></div>
+    <div class="cap" id="c19">Rubrik <span class="b">100 poin</span>.</div>
+    <div class="cap" id="c20"><span class="b">Accuracy 30</span> · <span class="g">Traceability 25</span></div>
+    <div class="cap" id="c21"><span class="p">Completeness 20</span> · <span class="o">Craft 15</span> · <span class="p">Structure 10</span></div>
+    <div class="cap" id="c22">Gate <span class="g">75/100</span>.</div>
+    <div class="cap" id="c23">Satu <span class="r">hard fail</span> = terblokir.</div>
+    <div class="cap" id="c24"><span class="g">13</span> modul domain.</div>
+    <div class="cap" id="c25">Academic, slides, spreadsheet… <span class="b">finance, security</span></div>
+    <div class="cap" id="c26">Artifact check: <span class="b">DOCX · PDF · PPTX · XLSX · HTML · LaTeX · MD</span></div>
+    <div class="cap" id="c27"><span class="g">35 eval cases</span> — jalan di CI.</div>
+    <div class="cap" id="c28">Ditutup <span class="b">4 blok</span>:</div>
+    <div class="cap" id="c29"><span class="b">Asumsi</span> · <span class="g">Verifikasi</span> · <span class="o">Limitasi</span> · <span class="p">Next check</span></div>
+    <div class="cap" id="c30"><span class="g">MIT license</span> — gratis.</div>
+    <div class="cap" id="c31"><span class="b">npx skills add Rezkymaulanaidh/rezky-agent-skill</span></div>
+    <div class="cap" id="c32"><span class="g">Link di bio.</span></div>
+  </div>
+
+  <!-- ================= S1 : hook (0 - 4.0) ================= -->
+  <section id="s1" class="seg clip" data-start="0" data-duration="4.0" data-track-index="0">
+    <div class="stage">
+      <div class="cam" id="s1-cam">
+        <div class="kicker s1-k" id="s1-k" style="color:#58a6ff">// THE PROBLEM</div>
+        <div class="s1w" id="s1-w">
+          <div class="hline"><span class="w"><span class="wi">AI</span></span> <span class="w"><span class="wi">bikin</span></span> <span class="w"><span class="wi">dokumen</span></span></div>
+          <div class="hline hl2"><span class="w"><span class="wi">dalam</span></span> <span class="w"><span class="wi">3</span></span> <span class="w"><span class="wi">menit.</span></span></div>
+        </div>
+        <div id="s1-qm">?</div>
+        <div class="s1-orbit" id="s1-orbit">
+          <div class="docard d1">
+            <div class="dfile"><span class="ftag r">PDF</span><span class="dname">paper.pdf</span></div>
+            <div class="dlines"><i></i><i></i><i class="err"></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="docard d2">
+            <div class="dfile"><span class="ftag o">PPTX</span><span class="dname">deck.pptx</span></div>
+            <div class="dlines"><i></i><i class="err"></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="docard d3">
+            <div class="dfile"><span class="ftag g">XLSX</span><span class="dname">data.xlsx</span></div>
+            <div class="dlines"><i></i><i></i><i></i><i class="err"></i><i></i><i></i></div>
+          </div>
+          <div class="docard d4">
+            <div class="dfile"><span class="ftag b">PY</span><span class="dname">fix.py</span></div>
+            <div class="dlines"><i></i><i class="err"></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div id="s1-q">TAPI LAYAK DIKIRIM?</div>
+        <div id="s1-foot">rezky-agent-skill · quality gate for AI deliverables</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S2 : 4 ways AI fails (3.7 - 11.6) ================= -->
+  <section id="s2" class="seg clip" data-start="3.7" data-duration="7.9" data-track-index="1">
+    <div class="stage">
+      <div class="cam" id="s2-cam">
+        <div class="kicker" id="s2-k" style="color:#fd8c73">// 4 CARA AI GAGAL</div>
+        <h2 class="big s2h" id="s2-h">
+          <div class="hline">Kelihatan benar.</div>
+          <div class="hline hl2">Sampai dicek.</div>
+        </h2>
+
+        <div class="icard" id="ic1">
+          <div class="ihead"><span class="ecode">ERROR 01</span><span class="ebulb">!</span></div>
+          <div class="eviz">
+            <div class="el"><span class="ok">[1]</span> Smith et al. 2024 <span class="ok">✓ resolves</span></div>
+            <div class="el"><span class="ok">[1]</span> says: sleep ↑ focus</div>
+            <div class="el"><span class="bad">✗ paper actually says: focus ↓</span></div>
+            <div class="el"><span class="bad">says the opposite</span></div>
+          </div>
+          <div class="ecap">Citation flip</div>
+        </div>
+
+        <div class="icard" id="ic2">
+          <div class="ihead"><span class="ecode">ERROR 02</span><span class="ebulb">!</span></div>
+          <div class="eviz">
+            <div class="etbl">
+              <div class="trow"><span class="tcell">=SUM(B2:B9)</span><span class="tcell bad">→ Col C</span></div>
+              <div class="trow"><span class="tcell ok">expected 1,240</span><span class="tcell bad">got 96</span></div>
+            </div>
+            <div class="el"><span class="bad">✗ angka nyambung ke kolom salah</span></div>
+          </div>
+          <div class="ecap">Wrong column</div>
+        </div>
+
+        <div class="icard" id="ic3">
+          <div class="ihead"><span class="ecode">ERROR 03</span><span class="ebulb">!</span></div>
+          <div class="eviz">
+            <div class="efile">PDF</div>
+            <div class="el"><span class="bad">✗ cannot open · 0 bytes</span></div>
+            <div class="el"><span class="bad">corrupt file</span></div>
+          </div>
+          <div class="ecap">Broken file</div>
+        </div>
+
+        <div class="icard" id="ic4">
+          <div class="ihead"><span class="ecode">ERROR 04</span><span class="ebulb">!</span></div>
+          <div class="eviz">
+            <div class="el"><span class="bad">paragraf paling pede</span></div>
+            <div class="el">“studies show that…”</div>
+            <div class="ebar"><i style="width:22%"></i><span>1 weak source</span></div>
+            <div class="el"><span class="bad">✗ single source, weak tier</span></div>
+          </div>
+          <div class="ecap">One weak source</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S3 : reveal (11.3 - 19.1) ================= -->
+  <section id="s3" class="seg clip" data-start="11.3" data-duration="7.8" data-track-index="2">
+    <div class="stage">
+      <div class="cam" id="s3-cam">
+        <div class="kicker s3-k" id="s3-k">// THE QUALITY GATE</div>
+        <div id="s3-mark"><svg class="ghmark" width="86" height="86" viewBox="0 0 24 24"><use href="#octo"/></svg></div>
+        <div id="s3-title">
+          <span class="w"><span class="wi">Rezky</span></span> <span class="w"><span class="wi">Agent</span></span> <span class="w"><span class="wi">Skill</span></span>
+        </div>
+        <div id="s3-sub">A quality gate for work someone else will grade.</div>
+
+        <div id="s3-repo">
+          <div class="rhead">
+            <svg class="ghmark" viewBox="0 0 24 24"><use href="#octo"/></svg>
+            <span class="rowner">Rezkymaulanaidh /</span><span class="rrepo">rezky-agent-skill</span>
+            <span class="rbadge">Public</span>
+            <span class="rstars">★ Star 4</span>
+          </div>
+          <div class="rdesc">An AI agent skill that adds evidence checks, domain craft minimums, and a weighted scorecard to deliverables that leave your hands.</div>
+          <div class="rbadges" id="s3-badges">
+            <span>4 tiers</span><span>13 domains</span><span>35 evals</span><span>10 hard fails</span><span>100-point rubric</span>
+          </div>
+          <div class="rfoot">Python 3.10–3.13 · MIT license · v2.0.1 · ✓ checks pass</div>
+          <div class="sheen" id="s3-sheen"></div>
+        </div>
+
+        <div id="s3-with">WORKS WITH</div>
+        <div id="s3-runtimes">
+          <span class="ww"><i class="wd cc"></i>Claude Code</span>
+          <span class="ww"><i class="wd oc"></i>OpenCode</span>
+          <span class="ww"><i class="wd cx"></i>Codex</span>
+          <span class="ww"><i class="wd cu"></i>Cursor</span>
+        </div>
+
+        <div class="rshot" id="rs1"><img src="assets/images/gh/ras-repo-top.jpg" alt="" /></div>
+        <div class="rshot" id="rs2"><img src="assets/images/gh/ras-repo-2.jpg" alt="" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S4 : tiers (18.8 - 25.2) ================= -->
+  <section id="s4" class="seg clip" data-start="18.8" data-duration="6.4" data-track-index="3">
+    <div class="stage">
+      <div class="cam" id="s4-cam">
+        <div class="kicker s4-k" id="s4-k">// EFFORT TIERS</div>
+        <h2 class="big" id="s4-h">Empat tier,<br />satu standar.</h2>
+
+        <div class="tier" id="t1" style="top:350px">
+          <span class="tnum">01</span>
+          <div class="tmain">
+            <h3 class="tname">Skip</h3>
+            <p class="tlede">Typo, rename, format-only, one lookup.</p>
+            <div class="tbars"><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+          <span class="trail">SKILL.md only</span>
+        </div>
+
+        <div class="tier" id="t2" style="top:618px">
+          <span class="tnum">02</span>
+          <div class="tmain">
+            <h3 class="tname">Light</h3>
+            <p class="tlede">Short note, email, formula check.</p>
+            <div class="tbars"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          </div>
+          <span class="trail">1 domain module</span>
+        </div>
+
+        <div class="tier" id="t3" style="top:886px">
+          <span class="tnum">03</span>
+          <div class="tmain">
+            <h3 class="tname">Standard</h3>
+            <p class="tlede">Memo, report, PRD, deck refresh, budget sheet, code review.</p>
+            <div class="tbars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          </div>
+          <span class="trail">4-block contract</span>
+        </div>
+
+        <div class="tier" id="t4" style="top:1154px">
+          <span class="tnum">04</span>
+          <div class="tmain">
+            <h3 class="tname">Deep</h3>
+            <p class="tlede">Thesis chapter, journal submission, legal memo, DCF, security review, pipeline migration.</p>
+            <div class="tbars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          </div>
+          <span class="trail">full scorecard</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S5 : five phases (24.9 - 33.9) ================= -->
+  <section id="s5" class="seg clip" data-start="24.9" data-duration="9.0" data-track-index="4">
+    <div class="stage">
+      <div class="cam" id="s5-cam">
+        <div class="kicker s5-k" id="s5-k">// THE FIVE PHASES</div>
+        <h2 class="big" id="s5-h">Lima fase.</h2>
+
+        <div id="s5-line"></div>
+
+        <div class="phase" id="ph1" style="top:366px">
+          <div class="ph-dot">01</div>
+          <div class="ph-card">
+            <h3>Scope</h3>
+            <p>Baca brief, ajukan maksimal 3 pertanyaan tajam, pilih tier.</p>
+            <div class="ph-tags"><span class="pt b">brief</span><span class="pt b">≤ 3 questions</span><span class="pt b">pick tier</span></div>
+          </div>
+        </div>
+
+        <div class="phase" id="ph2" style="top:596px">
+          <div class="ph-dot">02</div>
+          <div class="ph-card">
+            <h3>Research</h3>
+            <p>Satu baris per pasangan klaim–sumber, dengan tier sumber S1 / S2 / S3.</p>
+            <div class="ph-tags"><span class="pt p">S1 primary</span><span class="pt p">S2 secondary</span><span class="pt p">S3 weak</span></div>
+          </div>
+        </div>
+
+        <div class="phase" id="ph3" style="top:826px">
+          <div class="ph-dot">03</div>
+          <div class="ph-card">
+            <h3>Verify</h3>
+            <p>Beri label bukti V · S · A · U; minimal 2 sumber independen.</p>
+            <div class="ph-tags" id="ph3-tags"><span class="pt g">V verified</span><span class="pt b">S supported</span><span class="pt o">A assumed</span><span class="pt r">U unverified</span></div>
+          </div>
+        </div>
+
+        <div class="phase" id="ph4" style="top:1056px">
+          <div class="ph-dot">04</div>
+          <div class="ph-card">
+            <h3>Build</h3>
+            <p>Ikuti craft minimum modul domain, generate artifact, lalu buka ulang.</p>
+            <div class="ph-tags"><span class="pt o">craft minimums</span><span class="pt o">artifact check</span></div>
+          </div>
+        </div>
+
+        <div class="phase" id="ph5" style="top:1286px">
+          <div class="ph-dot">05</div>
+          <div class="ph-card">
+            <h3>Audit</h3>
+            <p>Rubrik berbobot, 3 spot-check klaim, fix loop terbatas.</p>
+            <div class="ph-tags"><span class="pt r">fix loop</span><span class="pt r">≤ 3 rounds</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S6 : scoring (33.6 - 44.4) ================= -->
+  <section id="s6" class="seg clip" data-start="33.6" data-duration="10.8" data-track-index="5">
+    <div class="stage">
+      <div class="cam" id="s6-cam">
+        <div class="kicker s6-k" id="s6-k">// SCORING</div>
+        <h2 class="big" id="s6-h">Rubrik 100 poin.</h2>
+        <div id="s6-sub2">GATE: 75/100 · 0 HARD FAILS ALLOWED</div>
+
+        <div id="s6-panel">
+          <div class="phead"><span>SCORECARD</span><b>100 pts</b></div>
+          <div class="srow" id="sr1">
+            <div class="sline"><span class="slabel"><i></i>Accuracy</span><span class="sval">30</span></div>
+            <div class="strack"><div class="sfill"></div></div>
+          </div>
+          <div class="srow" id="sr2">
+            <div class="sline"><span class="slabel"><i></i>Traceability</span><span class="sval">25</span></div>
+            <div class="strack"><div class="sfill"></div></div>
+          </div>
+          <div class="srow" id="sr3">
+            <div class="sline"><span class="slabel"><i></i>Completeness</span><span class="sval">20</span></div>
+            <div class="strack"><div class="sfill"></div></div>
+          </div>
+          <div class="srow" id="sr4">
+            <div class="sline"><span class="slabel"><i></i>Domain craft</span><span class="sval">15</span></div>
+            <div class="strack"><div class="sfill"></div></div>
+          </div>
+          <div class="srow" id="sr5">
+            <div class="sline"><span class="slabel"><i></i>Structure</span><span class="sval">10</span></div>
+            <div class="strack"><div class="sfill"></div></div>
+          </div>
+        </div>
+
+        <div id="s6-gate">
+          <svg id="s6-ring" width="250" height="250" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="86" fill="none" stroke="#21262d" stroke-width="18" />
+            <circle id="ring-prog" cx="110" cy="110" r="86" fill="none" stroke="#3fb950" stroke-width="18"
+              stroke-linecap="round" transform="rotate(-90 110 110)" stroke-dasharray="540.35" stroke-dashoffset="540.35" />
+          </svg>
+          <div class="gate-center"><span id="gate-num">75</span><em>/100</em></div>
+          <div id="s6-gate-label">GATE PASS</div>
+          <div id="s6-gate-pass">≥ 75 and 0 hard fails</div>
+        </div>
+
+        <div id="s6-check">checking hard fails…</div>
+
+        <div id="s6-fail">
+          <div class="fail-badge">×</div>
+          <div class="fail-big">1 hard fail</div>
+          <div class="fail-sub">gate gagal — skor berapa pun</div>
+          <div class="fail-chips"><span class="fchip red">10 hard fails</span><span class="fchip">0 allowed</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S7 : coverage (44.1 - 53.8) ================= -->
+  <section id="s7" class="seg clip" data-start="44.1" data-duration="9.7" data-track-index="6">
+    <div class="stage">
+      <div class="cam" id="s7-cam">
+        <div class="kicker s7-k" id="s7-k">// COVERAGE</div>
+        <h2 class="big" id="s7-title"><span class="g">13</span> modul domain.</h2>
+
+        <div id="s7-grid">
+          <div class="dom" style="left:50px;top:300px">academic</div>
+          <div class="dom" style="left:248px;top:300px">academic-id</div>
+          <div class="dom" style="left:446px;top:300px">slides</div>
+          <div class="dom" style="left:644px;top:300px">spreadsheet</div>
+          <div class="dom" style="left:842px;top:300px">code</div>
+          <div class="dom" style="left:50px;top:444px">analysis</div>
+          <div class="dom" style="left:248px;top:444px">security</div>
+          <div class="dom" style="left:446px;top:444px">regulated</div>
+          <div class="dom" style="left:644px;top:444px">product</div>
+          <div class="dom" style="left:842px;top:444px">finance</div>
+          <div class="dom sm" style="left:248px;top:588px">data-engineering</div>
+          <div class="dom sm" style="left:446px;top:588px">health-education</div>
+          <div class="dom sm" style="left:644px;top:588px">grant-legal</div>
+        </div>
+
+        <div id="s7-art">
+          <div id="s7-artlabel">ARTIFACT CHECKS</div>
+          <div id="s7-achs">
+            <span class="ach">DOCX</span><span class="ach">PDF</span><span class="ach">PPTX</span>
+            <span class="ach">XLSX</span><span class="ach">HTML</span><span class="ach">LaTeX</span><span class="ach">Markdown</span>
+          </div>
+        </div>
+
+        <div id="s7-eval">
+          <div class="eval-row">
+            <span id="s7-num">35</span>
+            <div class="eval-txt"><b>eval cases</b><span>CI validates every push</span></div>
+            <span class="eval-ci">CI ✓</span>
+          </div>
+          <div id="s7-cmd"><i>$</i> python3 scripts/eval_run.py --check</div>
+        </div>
+
+        <div id="s7-stats">
+          <span class="sstat"><b>4</b> tiers</span>
+          <span class="sstat"><b>13</b> domains</span>
+          <span class="sstat"><b>35</b> evals</span>
+          <span class="sstat"><b>10</b> hard fails</span>
+          <span class="sstat"><b>100</b>-point rubric</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S8 : output contract + CTA (53.5 - 60) ================= -->
+  <section id="s8" class="seg clip" data-start="53.5" data-duration="6.5" data-track-index="7">
+    <div class="stage">
+      <div class="cam" id="s8-cam">
+        <div class="kicker s8-k" id="s8-k">// OUTPUT CONTRACT</div>
+        <h2 class="big" id="s8-h">Ditutup 4 blok.</h2>
+
+        <div class="blk" id="b1">
+          <span class="bnum">01</span>
+          <div class="btext"><h3>Assumptions</h3><p>What was assumed, and why.</p></div>
+          <span class="bcheck">✓</span>
+        </div>
+        <div class="blk" id="b2">
+          <span class="bnum">02</span>
+          <div class="btext"><h3>Verification</h3><p>Claim → evidence, with tier and label.</p></div>
+          <span class="bcheck">✓</span>
+        </div>
+        <div class="blk" id="b3">
+          <span class="bnum">03</span>
+          <div class="btext"><h3>Limitations</h3><p>What this deliverable does not cover.</p></div>
+          <span class="bcheck">✓</span>
+        </div>
+        <div class="blk" id="b4">
+          <span class="bnum">04</span>
+          <div class="btext"><h3>Next check</h3><p>The one thing to verify before shipping.</p></div>
+          <span class="bcheck">✓</span>
+        </div>
+
+        <div id="s8-install">
+          <div class="term-head"><i></i><i></i><i></i><span class="term-title">terminal — install</span></div>
+          <div class="term-body"><span class="prompt">$</span> <span id="s8-cmd">npx skills add Rezkymaulanaidh/rezky-agent-skill</span><span id="s8-cur"></span></div>
+        </div>
+
+        <div id="s8-chips">
+          <span class="schip mi"><i></i>MIT license</span>
+          <span class="schip vv"><i></i>v2.0.1</span>
+          <span class="schip py"><i></i>Python 3.10–3.13</span>
+        </div>
+
+        <div id="s8-cta">
+          <svg class="ghmark" viewBox="0 0 24 24"><use href="#octo"/></svg>
+          <div>
+            <div class="cta-name">rezky-agent-skill</div>
+            <div class="cta-sub">github.com/Rezkymaulanaidh/rezky-agent-skill · ★ Star 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+  /* ---------- persistent: progress + glows + grid drift ---------- */
+  tl.fromTo("#progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 60, ease: "none" }, 0);
+  tl.fromTo("#glow-blue", { x: 0, y: 0, scale: 1 }, { x: 200, y: 160, scale: 1.25, duration: 12, ease: "sine.inOut", yoyo: true, repeat: 4 }, 0);
+  tl.fromTo("#glow-purple", { x: 0, y: 0, scale: 1 }, { x: -240, y: -180, scale: 1.3, duration: 15, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+  tl.fromTo("#bg-grid", { backgroundPosition: "0px 0px" }, { backgroundPosition: "0px -600px", duration: 60, ease: "none" }, 0);
+
+  /* ---------- captions ---------- */
+  var caps = [
+    ["c1", 0.25, 2.05], ["c2", 2.15, 3.65],
+    ["c3", 3.95, 5.55], ["c4", 5.7, 7.35], ["c5", 7.5, 9.05], ["c6", 9.2, 11.2],
+    ["c7", 11.55, 13.3], ["c8", 13.45, 16.2], ["c9", 16.35, 18.6],
+    ["c10", 19.15, 19.95], ["c11", 20.05, 21.45], ["c12", 21.55, 22.95], ["c13", 23.05, 24.7],
+    ["c14", 25.15, 25.95], ["c15", 26.05, 28.35], ["c16", 28.45, 30.35], ["c17", 30.45, 31.95], ["c18", 32.05, 33.5],
+    ["c19", 33.95, 35.1], ["c20", 35.2, 36.75], ["c21", 36.85, 38.55], ["c22", 38.65, 40.05], ["c23", 40.15, 43.3],
+    ["c24", 44.45, 45.85], ["c25", 45.95, 49.55], ["c26", 49.65, 51.35], ["c27", 51.45, 53.35],
+    ["c28", 53.85, 54.75], ["c29", 54.85, 56.35], ["c30", 56.45, 58.2], ["c31", 58.3, 59.2], ["c32", 59.3, 60.0]
+  ];
+  for (var c = 0; c < caps.length; c++) {
+    var id = "#" + caps[c][0];
+    tl.fromTo(id, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, ease: "power1.out", immediateRender: false }, caps[c][1]);
+    tl.to(id, { autoAlpha: 0, duration: 0.12, ease: "power1.in" }, caps[c][2] - 0.12);
+  }
+
+  /* ================= S1 : hook (0 - 4.0) ================= */
+  tl.fromTo("#s1-cam", { scale: 1 }, { scale: 1.05, duration: 4.0, ease: "none" }, 0);
+  tl.fromTo("#s1-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 0.1);
+  tl.fromTo("#s1-w .wi", { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.15);
+  tl.fromTo("#s1-qm", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 1.2, ease: "sine.out" }, 0.5);
+  tl.fromTo(".docard", { z: -720, rotationY: 36, opacity: 0 },
+    { z: 0, rotationY: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: 0.09 }, 0.55);
+  tl.to(".docard", { y: -16, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.07 }, 1.7);
+  tl.fromTo("#s1-q", { scale: 1.5, opacity: 0, rotation: -4 },
+    { scale: 1, opacity: 1, rotation: -1.5, duration: 0.55, ease: "back.out(1.6)", immediateRender: false }, 2.0);
+  tl.to("#s1-q", { scale: 1.04, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 2.65);
+  tl.fromTo("#s1-foot", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6 }, 2.8);
+  tl.to("#s1-cam", { opacity: 0, duration: 0.4, ease: "power1.in" }, 3.55);
+
+  /* ================= S2 : 4 ways AI fails (3.7 - 11.6) ================= */
+  tl.fromTo("#s2-cam", { scale: 1 }, { scale: 1.05, duration: 7.9, ease: "none" }, 3.7);
+  tl.fromTo("#s2-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 3.85);
+  tl.fromTo("#s2-h", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out" }, 3.9);
+  tl.fromTo(".icard", { opacity: 0, y: 90, rotationX: -22, z: -240 },
+    { opacity: 1, y: 0, rotationX: 0, z: 0, duration: 0.85, ease: "expo.out", stagger: 0.12 }, 4.05);
+  tl.to(".icard", { y: -10, duration: 1.3, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.1 }, 5.7);
+  tl.fromTo("#ic1", { borderColor: "#f85149", scale: 1.025 }, { borderColor: "#30363d", scale: 1, duration: 0.8, ease: "sine.out" }, 4.4);
+  tl.fromTo("#ic2", { borderColor: "#f85149", scale: 1.025 }, { borderColor: "#30363d", scale: 1, duration: 0.8, ease: "sine.out" }, 6.0);
+  tl.fromTo("#ic3", { borderColor: "#f85149", scale: 1.025 }, { borderColor: "#30363d", scale: 1, duration: 0.8, ease: "sine.out" }, 7.7);
+  tl.fromTo("#ic4", { borderColor: "#f85149", scale: 1.025 }, { borderColor: "#30363d", scale: 1, duration: 0.8, ease: "sine.out" }, 9.5);
+  tl.to("#s2-cam", { opacity: 0, duration: 0.4, ease: "power1.in" }, 11.15);
+
+  /* ================= S3 : reveal (11.3 - 19.1) ================= */
+  tl.fromTo("#s3-cam", { scale: 1 }, { scale: 1.045, duration: 7.8, ease: "none" }, 11.3);
+  tl.fromTo("#s3-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 11.45);
+  tl.fromTo("#s3-mark", { opacity: 0, scale: 0.4, rotation: -30 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(1.7)" }, 11.5);
+  tl.fromTo("#s3-title .wi", { yPercent: 115 }, { yPercent: 0, duration: 0.85, ease: "expo.out", stagger: 0.07 }, 11.7);
+  tl.fromTo("#s3-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 12.1);
+  tl.fromTo("#s3-repo", { opacity: 0, y: 70, rotationX: 10 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.9, ease: "expo.out" }, 12.25);
+  tl.fromTo("#s3-badges span", { opacity: 0, y: 16, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)", stagger: 0.08 }, 12.65);
+  tl.fromTo("#s3-sheen", { x: "-120%" }, { x: "120%", duration: 1.1, ease: "power2.inOut" }, 13.25);
+  tl.fromTo("#s3-sheen", { x: "-120%" }, { x: "120%", duration: 1.1, ease: "power2.inOut", immediateRender: false }, 15.85);
+  tl.fromTo("#s3-with", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 16.35);
+  tl.fromTo(".ww", { opacity: 0, y: 24, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.8)", stagger: 0.08 }, 16.45);
+  tl.fromTo("#rs1", { opacity: 0, y: 70, rotation: 0, z: -200 }, { opacity: 1, y: 0, rotation: -4, z: 0, duration: 0.85, ease: "expo.out" }, 13.35);
+  tl.fromTo("#rs2", { opacity: 0, y: 70, rotation: 0, z: -200 }, { opacity: 1, y: 0, rotation: 4, z: 0, duration: 0.85, ease: "expo.out" }, 13.5);
+  tl.to("#rs1", { y: -10, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 15.2);
+  tl.to("#rs2", { y: 10, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 15.4);
+  tl.to("#s3-cam", { opacity: 0, duration: 0.4, ease: "power1.in" }, 18.7);
+
+  /* ================= S4 : tiers (18.8 - 25.2) ================= */
+  tl.fromTo("#s4-cam", { scale: 1 }, { scale: 1.04, duration: 6.4, ease: "none" }, 18.8);
+  tl.fromTo("#s4-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 18.95);
+  tl.fromTo("#s4-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 19.0);
+  tl.fromTo(".tier", { opacity: 0, x: -150, rotationY: 22 },
+    { opacity: 1, x: 0, rotationY: 0, duration: 0.8, ease: "expo.out", stagger: 0.1 }, 19.15);
+  tl.fromTo("#t1", { backgroundColor: "#161b22", borderColor: "#30363d" }, { backgroundColor: "#232a34", borderColor: "#8b949e", duration: 0.25, ease: "power1.out", immediateRender: false }, 19.95);
+  tl.to("#t1", { backgroundColor: "#161b22", borderColor: "#30363d", duration: 0.35 }, 20.25);
+  tl.fromTo("#t2", { backgroundColor: "#161b22", borderColor: "#30363d" }, { backgroundColor: "#1c2a3a", borderColor: "#58a6ff", duration: 0.25, ease: "power1.out", immediateRender: false }, 20.65);
+  tl.to("#t2", { backgroundColor: "#161b22", borderColor: "#30363d", duration: 0.35 }, 20.95);
+  tl.fromTo("#t3", { backgroundColor: "#161b22", borderColor: "#30363d" }, { backgroundColor: "#241f36", borderColor: "#a371f7", duration: 0.25, ease: "power1.out", immediateRender: false }, 21.55);
+  tl.to("#t3", { backgroundColor: "#161b22", borderColor: "#30363d", duration: 0.35 }, 22.1);
+  tl.fromTo("#t4", { backgroundColor: "#161b22", borderColor: "#30363d" }, { backgroundColor: "#2e2618", borderColor: "#d29922", duration: 0.25, ease: "power1.out", immediateRender: false }, 22.9);
+  tl.to("#t4", { backgroundColor: "#161b22", borderColor: "#30363d", duration: 0.35 }, 23.6);
+  tl.to(".tier", { y: -8, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.12 }, 22.4);
+  tl.to("#s4-cam", { opacity: 0, duration: 0.4, ease: "power1.in" }, 24.75);
+
+  /* ================= S5 : five phases (24.9 - 33.9) ================= */
+  tl.fromTo("#s5-cam", { scale: 1 }, { scale: 1.04, duration: 9.0, ease: "none" }, 24.9);
+  tl.fromTo("#s5-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 25.0);
+  tl.fromTo("#s5-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 25.05);
+  tl.fromTo("#s5-line", { scaleY: 0 }, { scaleY: 0.25, duration: 0.4, ease: "power2.out" }, 25.4);
+  tl.to("#s5-line", { scaleY: 0.5, duration: 0.55, ease: "power2.out" }, 26.35);
+  tl.to("#s5-line", { scaleY: 0.75, duration: 0.55, ease: "power2.out" }, 28.0);
+  tl.to("#s5-line", { scaleY: 1.0, duration: 0.55, ease: "power2.out" }, 30.2);
+  var phTimes = [25.4, 26.35, 28.0, 30.2, 31.6];
+  for (var p = 0; p < phTimes.length; p++) {
+    var sel = "#ph" + (p + 1);
+    tl.fromTo(sel, { opacity: 0, x: -90, rotationY: 14 }, { opacity: 1, x: 0, rotationY: 0, duration: 0.75, ease: "expo.out" }, phTimes[p]);
+    tl.fromTo(sel + " .ph-dot", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.7)" }, phTimes[p]);
+  }
+  tl.fromTo("#ph3-tags .pt", { opacity: 0, y: 10, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)", stagger: 0.09 }, 28.55);
+  tl.to(".ph-card", { y: -6, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: 2, stagger: 0.14 }, 27.2);
+  tl.to("#s5-cam", { opacity: 0, duration: 0.4, ease: "power1.in" }, 33.45);
+
+  /* ================= S6 : scoring (33.6 - 44.4) ================= */
+  tl.fromTo("#s6-cam", { scale: 1 }, { scale: 1.045, duration: 10.8, ease: "none" }, 33.6);
+  tl.fromTo("#s6-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 33.75);
+  tl.fromTo("#s6-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 33.8);
+  tl.fromTo("#s6-sub2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 34.1);
+  tl.fromTo("#s6-panel", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 33.85);
+  tl.to("#s6-panel", { y: -6, duration: 2.0, ease: "sine.inOut", yoyo: true, repeat: 1 }, 35.0);
+  tl.fromTo("#sr1 .sfill", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power2.out" }, 34.35);
+  tl.fromTo("#sr2 .sfill", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power2.out" }, 35.1);
+  tl.fromTo("#sr3 .sfill", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power2.out" }, 35.9);
+  tl.fromTo("#sr4 .sfill", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power2.out" }, 36.7);
+  tl.fromTo("#sr5 .sfill", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power2.out" }, 37.5);
+  tl.fromTo("#s6-gate", { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "expo.out" }, 37.5);
+  tl.fromTo("#ring-prog", { strokeDashoffset: 540.35 }, { strokeDashoffset: 135.09, duration: 0.9, ease: "power2.out" }, 38.0);
+  tl.fromTo("#gate-num", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 38.8);
+  tl.fromTo("#s6-gate-label", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 38.75);
+  tl.fromTo("#s6-gate-pass", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 38.9);
+  tl.fromTo("#s6-check", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 38.9);
+  tl.to("#s6-check", { opacity: 0, duration: 0.15 }, 40.1);
+  tl.fromTo("#s6-fail", { scale: 1.55, opacity: 0, rotation: -4 },
+    { scale: 1, opacity: 1, rotation: -1.5, duration: 0.5, ease: "back.out(1.6)", immediateRender: false }, 40.15);
+  tl.to("#s6-fail", { x: 8, duration: 0.05, ease: "power1.inOut" }, 40.65);
+  tl.to("#s6-fail", { x: -6, duration: 0.05, ease: "power1.inOut" }, 40.70);
+  tl.to("#s6-fail", { x: 4, duration: 0.05, ease: "power1.inOut" }, 40.75);
+  tl.to("#s6-fail", { x: 0, duration: 0.05, ease: "power1.inOut" }, 40.80);
+  tl.to("#s6-fail", { scale: 1.04, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 40.95);
+  tl.to("#s6-fail", { scale: 1.04, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 42.4);
+  tl.to("#s6-cam", { opacity: 0, duration: 0.45, ease: "power1.in" }, 43.95);
+
+  /* ================= S7 : coverage (44.1 - 53.8) ================= */
+  tl.fromTo("#s7-cam", { scale: 1 }, { scale: 1.04, duration: 9.7, ease: "none" }, 44.1);
+  tl.fromTo("#s7-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 44.2);
+  tl.fromTo("#s7-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 44.25);
+  tl.fromTo(".dom", { opacity: 0, rotationX: -70, y: 60, z: -260 },
+    { opacity: 1, rotationX: 0, y: 0, z: 0, duration: 0.6, ease: "back.out(1.4)", stagger: 0.05 }, 44.45);
+  tl.to(".dom", { y: -8, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.06 }, 46.2);
+  tl.fromTo("#s7-artlabel", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 49.55);
+  tl.fromTo(".ach", { opacity: 0, scale: 0.5, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(2)", stagger: 0.06 }, 49.65);
+  tl.fromTo("#s7-eval", { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, 51.45);
+  tl.fromTo("#s7-num", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 51.55);
+  tl.fromTo("#s7-cmd", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5 }, 51.75);
+  tl.fromTo(".sstat", { opacity: 0, y: 18, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.8)", stagger: 0.07 }, 52.0);
+  tl.to("#s7-cam", { opacity: 0, duration: 0.4, ease: "power1.in" }, 53.3);
+
+  /* ================= S8 : output contract + CTA (53.5 - 60) ================= */
+  tl.fromTo("#s8-cam", { scale: 1 }, { scale: 1.05, duration: 6.5, ease: "none" }, 53.5);
+  tl.fromTo("#s8-k", { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 53.7);
+  tl.fromTo("#s8-h", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 53.75);
+  tl.fromTo("#b1", { opacity: 0, x: -150, rotationY: 22 }, { opacity: 1, x: 0, rotationY: 0, duration: 0.75, ease: "expo.out" }, 53.95);
+  tl.fromTo("#b2", { opacity: 0, x: 150, rotationY: -22 }, { opacity: 1, x: 0, rotationY: 0, duration: 0.75, ease: "expo.out" }, 54.07);
+  tl.fromTo("#b3", { opacity: 0, x: -150, rotationY: 22 }, { opacity: 1, x: 0, rotationY: 0, duration: 0.75, ease: "expo.out" }, 54.19);
+  tl.fromTo("#b4", { opacity: 0, x: 150, rotationY: -22 }, { opacity: 1, x: 0, rotationY: 0, duration: 0.75, ease: "expo.out" }, 54.31);
+  tl.fromTo(".bcheck", { scale: 0 }, { scale: 1, duration: 0.45, ease: "back.out(2)", stagger: 0.12 }, 54.5);
+  tl.fromTo("#b1", { borderColor: "#30363d" }, { borderColor: "#58a6ff", duration: 0.25, immediateRender: false }, 54.45);
+  tl.to("#b1", { borderColor: "#30363d", duration: 0.35 }, 54.75);
+  tl.fromTo("#b2", { borderColor: "#30363d" }, { borderColor: "#3fb950", duration: 0.25, immediateRender: false }, 54.85);
+  tl.to("#b2", { borderColor: "#30363d", duration: 0.35 }, 55.15);
+  tl.fromTo("#b3", { borderColor: "#30363d" }, { borderColor: "#d29922", duration: 0.25, immediateRender: false }, 55.3);
+  tl.to("#b3", { borderColor: "#30363d", duration: 0.35 }, 55.6);
+  tl.fromTo("#b4", { borderColor: "#30363d" }, { borderColor: "#a371f7", duration: 0.25, immediateRender: false }, 55.7);
+  tl.to("#b4", { borderColor: "#30363d", duration: 0.35 }, 56.0);
+  tl.fromTo("#s8-install", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, 57.25);
+  tl.fromTo("#s8-cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.35, ease: "steps(46)" }, 58.3);
+  for (var b = 57.55; b < 60; b += 0.5) {
+    tl.set("#s8-cur", { opacity: 0 }, b);
+    tl.set("#s8-cur", { opacity: 1 }, b + 0.25);
+  }
+  tl.fromTo(".schip", { opacity: 0, y: 22, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)", stagger: 0.09 }, 57.55);
+  tl.fromTo("#s8-cta", { opacity: 0, y: 46, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.5)" }, 58.55);
+  tl.to("#s8-cta", { scale: 1.03, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 59.15);
+
+  /* Anchor timeline to exactly 60s */
+  tl.set({}, {}, 60);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["ras-promo"] = tl;
+})();
+</script>
+
+</body>
+</html>
