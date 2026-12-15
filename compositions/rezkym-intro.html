@@ -1,528 +1,606 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8" />
-  <title>rezkym-intro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap"
-    rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-  <style>
-    :root {
-      --bg: #141414;
-      --bg-soft: #191919;
-      --card: #1d1d1d;
-      --text: #fafafa;
-      --soft: #b8b8b8;
-      --faint: #8c8c8c;
-      --line: #2a2a2a;
-      --line-strong: #3b3b3b;
-      --dot: #8331ad;
-      --mark: #b574da;
-      --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --mono: "Geist Mono", ui-monospace, monospace;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, initial-scale=1" />
+<title>Rezky Maulana — rezkym.page.gd</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #141414; }
+  img { display: block; }
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-    }
+  #root {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fafafa;
+    background: #141414;
+  }
 
-    #root {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      background: radial-gradient(120% 90% at 50% 0%, #191919 0%, #141414 55%, #101010 100%);
-    }
+  .bg { position: absolute; inset: 0; }
+  #theme-dark { z-index: 0; background: #141414; }
+  #theme-light { z-index: 1; background: #f3f3f4; clip-path: circle(0% at 1720px 88px); }
+  #theme-dark2 { z-index: 2; background: #141414; clip-path: circle(0% at 1720px 88px); }
 
-    /* ---------- latar bergerak ---------- */
-    #grid {
-      position: absolute;
-      inset: -20%;
-      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-      background-size: 80px 80px;
-      -webkit-mask-image: radial-gradient(60% 60% at 50% 45%, #000 0%, transparent 78%);
-      mask-image: radial-gradient(60% 60% at 50% 45%, #000 0%, transparent 78%);
-    }
+  /* Ambient glow — continuous motion over the whole video */
+  #ambient { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .blob-a { width: 900px; height: 900px; left: -220px; top: -320px;
+    background: radial-gradient(circle, rgba(131,49,173,.42) 0%, rgba(131,49,173,0) 70%); }
+  .blob-b { width: 1150px; height: 1150px; right: -380px; bottom: -460px;
+    background: radial-gradient(circle, rgba(181,116,218,.26) 0%, rgba(181,116,218,0) 70%); }
 
-    .glow {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      pointer-events: none;
-    }
+  .seg { position: absolute; inset: 0; z-index: 10; }
+  .stage { position: absolute; inset: 0; perspective: 1900px; perspective-origin: 50% 45%; overflow: hidden; }
+  .cam { position: absolute; inset: 0; transform-style: preserve-3d; }
 
-    #glow-a {
-      width: 820px;
-      height: 820px;
-      left: -120px;
-      top: -180px;
-      background: radial-gradient(circle, rgba(131, 49, 173, 0.55) 0%, rgba(131, 49, 173, 0) 70%);
-    }
+  .kicker { font-family: "Geist Mono", ui-monospace, monospace; font-size: 20px; letter-spacing: .22em; text-transform: uppercase; }
+  .kicker.on-d { color: #b574da; }
+  .kicker.on-l { color: #7a2a9e; }
+  .pd { color: #7a2a9e; }
+  .pdot { color: #b574da; }
 
-    #glow-b {
-      width: 900px;
-      height: 900px;
-      right: -220px;
-      bottom: -260px;
-      background: radial-gradient(circle, rgba(181, 116, 218, 0.3) 0%, rgba(131, 49, 173, 0) 72%);
-    }
+  /* ============ S1 : brand intro (dark) ============ */
+  .thumb { position: absolute; }
+  .thumb .shot {
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 60px 150px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.05) inset;
+    background: #1d1d1d;
+  }
+  .thumb .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .t1 { left: 90px; top: 600px; transform: rotateY(22deg) rotateX(4deg) rotateZ(-4deg); }
+  .t2 { right: 70px; top: 96px; transform: rotateY(-20deg) rotateX(3deg) rotateZ(3deg); }
+  .t2 .shot { width: 380px; height: 250px; }
+  .t3 { left: 150px; top: 180px; transform: rotateY(26deg) rotateX(-4deg) rotateZ(-2deg); }
+  .t3 .shot { width: 270px; height: 180px; }
+  .t4 { right: 140px; bottom: 110px; transform: rotateY(-24deg) rotateX(2deg) rotateZ(4deg); }
+  .t4 .shot { width: 340px; height: 225px; }
+  .t5 { left: 70px; bottom: 80px; transform: rotateY(18deg) rotateX(4deg) rotateZ(2deg); }
+  .t5 .shot { width: 240px; height: 160px; }
+  .t6 { right: 560px; top: 64px; transform: rotateY(-14deg) rotateX(-6deg) rotateZ(-3deg); }
+  .t6 .shot { width: 210px; height: 145px; }
+  .t1 .shot { width: 330px; height: 220px; }
 
-    #vignette {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(100% 80% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
-      pointer-events: none;
-    }
+  .brandchip { position: absolute; top: 62px; left: 84px; display: flex; align-items: center; gap: 14px;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; letter-spacing: .16em; color: #fafafa; }
+  .brandchip .bmark { padding: 10px 20px; border: 1px solid #2a2a2a; border-radius: 999px; background: rgba(29,29,29,.72); }
+  .brandchip .bdot { width: 9px; height: 9px; border-radius: 50%; background: #8331ad; box-shadow: 0 0 16px #b574da; }
 
-    /* ---------- segmen ---------- */
-    .seg {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+  .hero-wrap { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding-bottom: 36px; transform: translateZ(40px); }
+  .s1k { margin-bottom: 24px; }
+  .hero { font-size: 196px; line-height: .96; font-weight: 700; letter-spacing: -.045em; text-align: center; color: #fafafa; }
+  .hero .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; }
+  .hero .wi { display: inline-block; }
+  .hero .grad { background: linear-gradient(180deg, #ffffff 8%, #9c9c9c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { max-width: 900px; margin-top: 34px; text-align: center; font-size: 34px; line-height: 1.42; color: #b8b8b8; font-weight: 400; }
+  .chips { display: flex; gap: 16px; margin-top: 30px; }
+  .chip { padding: 12px 26px; border: 1px solid #2a2a2a; border-radius: 999px; background: rgba(255,255,255,.045);
+    font-size: 20px; color: #c9c9c9; font-family: "Geist Mono", ui-monospace, monospace; }
+  #s1-url { position: absolute; bottom: 62px; right: 92px; font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 22px; letter-spacing: .08em; color: #8c8c8c; }
 
-    .inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
+  /* ============ S2 : live site + theme flip ============ */
+  .s2-copy { position: absolute; left: 120px; top: 280px; width: 500px; height: 520px; }
+  .copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+  .copy.on-dark { color: #fafafa; }
+  .copy.on-light { color: #1d1d1d; opacity: 0; }
+  .s2-h { font-size: 62px; font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 20px 0 22px; color: inherit; }
+  .s2-p { font-size: 26px; line-height: 1.45; color: inherit; opacity: .76; margin-bottom: 32px; max-width: 470px; }
+  .tg { display: inline-flex; align-items: center; gap: 12px; font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 19px; padding: 13px 24px; border-radius: 999px; border: 1px solid; width: max-content; }
+  .copy.on-dark .tg { border-color: #2a2a2a; background: #1d1d1d; color: #fafafa; }
+  .copy.on-light .tg { border-color: #e1e1e4; background: #ffffff; color: #1d1d1d; }
+  .tg i { display: block; width: 13px; height: 13px; border-radius: 50%; background: #8331ad; }
 
-    /* ---------- segmen 1: brand ---------- */
-    #mono {
-      font-family: var(--mono);
-      font-size: 34px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--mark);
-      padding: 14px 26px;
-      border: 1px solid rgba(181, 116, 218, 0.32);
-      border-radius: 999px;
-      background: rgba(131, 49, 173, 0.1);
-      box-shadow: 0 0 60px rgba(131, 49, 173, 0.35);
-    }
+  .mw { position: absolute; left: 665px; top: 175px; width: 1160px; height: 730px; perspective: 2400px; }
+  .mock { width: 100%; height: 100%; border-radius: 28px; overflow: hidden; border: 1px solid #2a2a2a;
+    background: #191919; box-shadow: 0 80px 180px rgba(0,0,0,.58);
+    display: flex; flex-direction: column; transform-style: preserve-3d; }
+  .bar { height: 70px; flex: 0 0 70px; display: flex; align-items: center; gap: 24px; padding: 0 28px;
+    background: #191919; border-bottom: 1px solid #2a2a2a; }
+  .dots { display: flex; gap: 10px; }
+  .dots i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #3b3b3b; }
+  #s2-addr { flex: 1; text-align: center; font-family: "Geist Mono", ui-monospace, monospace; font-size: 20px;
+    background: #1d1d1d; border: 1px solid #2a2a2a; border-radius: 999px; padding: 9px 20px; color: #b8b8b8; }
+  .tswitch { width: 42px; height: 42px; border-radius: 50%; background: #1d1d1d; border: 1px solid #2a2a2a;
+    display: flex; align-items: center; justify-content: center; }
+  .tswitch i { display: block; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, #b574da, #8331ad); }
+  .vp { position: relative; flex: 1; overflow: hidden; background: #141414; }
+  .vp img { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
+  #img-light { opacity: 0; }
 
-    #name {
-      margin: 42px 0 0;
-      font-size: 148px;
-      line-height: 0.95;
-      font-weight: 500;
-      letter-spacing: -0.045em;
-    }
+  .floatbadge { position: absolute; font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px;
+    padding: 14px 22px; border-radius: 12px; background: #1d1d1d; border: 1px solid #2a2a2a; color: #b8b8b8;
+    box-shadow: 0 30px 60px rgba(0,0,0,.38); z-index: 6; }
+  #s2-b1 { left: 700px; top: 872px; }
+  #s2-b2 { right: 46px; top: 108px; }
 
-    #role {
-      margin: 26px 0 0;
-      font-size: 40px;
-      font-weight: 300;
-      color: var(--soft);
-      letter-spacing: -0.01em;
-    }
+  /* ============ S3 : projects fan (light) ============ */
+  .s3-head { position: absolute; top: 104px; left: 0; right: 0; text-align: center; }
+  #s3-title { font-size: 104px; }
+  .h-dark { color: #1d1d1d; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .s3-head .kicker { margin-bottom: 16px; }
+  .fan { position: absolute; left: 0; top: 392px; width: 100%; height: 500px;
+    perspective: 2400px; perspective-origin: 50% 40%; transform-style: preserve-3d; }
+  .pcard { position: absolute; top: 0; width: 332px; height: 470px; transform-style: preserve-3d; }
+  .pinner { width: 100%; height: 100%; background: #ffffff; border: 1px solid #e1e1e4; border-radius: 20px;
+    padding: 30px 28px; display: flex; flex-direction: column; gap: 16px;
+    box-shadow: 0 34px 70px rgba(29,29,29,.10); }
+  .ptags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ptags span { font-family: "Geist Mono", ui-monospace, monospace; font-size: 14px; padding: 6px 12px;
+    border-radius: 999px; background: #f3f3f4; border: 1px solid #e1e1e4; color: #4a4a4f; }
+  .pname { font-size: 44px; font-weight: 700; letter-spacing: -.03em; color: #1d1d1d; margin-top: 6px; line-height: 1.05; }
+  .pdesc { font-size: 20px; line-height: 1.45; color: #4a4a4f; flex: 1; }
+  .pfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 13.5px; color: #66666b; }
+  .pstar { color: #7a2a9e; font-weight: 600; white-space: nowrap; }
 
-    #rule {
-      margin: 44px 0 0;
-      width: 420px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--dot), transparent);
-      transform-origin: center;
-    }
+  /* ============ S4 : pages rail (light) ============ */
+  .s4-head { position: absolute; top: 96px; left: 0; right: 0; text-align: center; }
+  .s4-head .kicker { margin-bottom: 14px; }
+  #s4-title { font-size: 86px; }
+  .rail { position: absolute; left: 0; top: 330px; width: 100%; height: 560px;
+    perspective: 2300px; transform-style: preserve-3d; }
+  .pagecard { position: absolute; top: 0; width: 420px; height: 560px; transform-style: preserve-3d; }
+  .pinner2 { width: 100%; height: 100%; background: #ffffff; border: 1px solid #e1e1e4; border-radius: 20px;
+    overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 34px 80px rgba(29,29,29,.12); }
+  .pshot { height: 448px; overflow: hidden; background: #141414; }
+  .pshot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .plabel { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 26px;
+    font-size: 26px; font-weight: 600; color: #1d1d1d; }
+  .plabel em { font-style: normal; font-family: "Geist Mono", ui-monospace, monospace; font-size: 16px; color: #66666b; }
 
-    #meta {
-      margin: 26px 0 0;
-      font-family: var(--mono);
-      font-size: 20px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--faint);
-    }
+  /* ============ S5 : github profile (dark) ============ */
+  .s5-left { position: absolute; left: 150px; top: 112px; width: 440px; display: flex; flex-direction: column;
+    align-items: center; }
+  .ava-wrap { width: 300px; height: 300px; position: relative; margin-bottom: 36px; }
+  .ava { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #2a2a2a;
+    box-shadow: 0 0 0 10px rgba(131,49,173,.16), 0 40px 100px rgba(131,49,173,.35); }
+  .ava-ring { position: absolute; inset: -26px; border-radius: 50%; border: 1px dashed rgba(181,116,218,.45); }
+  .gh-name { font-size: 52px; font-weight: 700; letter-spacing: -.03em; color: #fafafa; line-height: 1.1; text-align: center; }
+  .gh-login { font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; color: #b574da; margin-top: 8px; }
+  .gh-stats { display: flex; gap: 16px; margin-top: 36px; }
+  .stat { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 20px;
+    border: 1px solid #2a2a2a; border-radius: 16px; background: #1d1d1d; min-width: 116px; }
+  .stat b { font-size: 36px; font-weight: 700; color: #fafafa; line-height: 1; }
+  .stat span { font-family: "Geist Mono", ui-monospace, monospace; font-size: 13.5px; color: #8c8c8c; }
 
-    /* ---------- kartu proyek ---------- */
-    .card {
-      width: 1280px;
-      padding: 64px 72px 60px;
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      background: linear-gradient(160deg, #1f1f1f 0%, #181818 100%);
-      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      text-align: left;
-    }
+  .s5-right { position: absolute; left: 680px; top: 112px; width: 1140px; }
+  .s5-right .kicker { margin-bottom: 14px; }
+  #s5-title { font-size: 64px; font-weight: 700; letter-spacing: -.03em; color: #fafafa; margin-bottom: 30px; line-height: 1.05; }
+  #s5-title span { color: #b574da; }
+  .repos { display: flex; flex-direction: column; gap: 14px; perspective: 2200px; perspective-origin: 30% 50%; }
+  .repo { display: flex; flex-direction: column; gap: 8px; padding: 18px 26px; background: #1d1d1d;
+    border: 1px solid #2a2a2a; border-radius: 16px; will-change: transform; }
+  .rtop { display: flex; justify-content: space-between; align-items: center; }
+  .rname { font-size: 27px; font-weight: 600; color: #fafafa; letter-spacing: -.01em; }
+  .rstar { font-family: "Geist Mono", ui-monospace, monospace; font-size: 19px; color: #b574da; }
+  .rdesc { font-size: 19px; color: #b8b8b8; line-height: 1.3; }
+  .rmeta { display: flex; align-items: center; gap: 10px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 15px; color: #8c8c8c; }
+  .rmeta .dot { width: 11px; height: 11px; border-radius: 50%; display: block; background: #8c8c8c; }
+  .dot.py { background: #3572A5; }
+  .dot.rs { background: #dea584; }
+  .dot.js { background: #f1e05a; }
+  .dot.na { background: #555555; }
+  .rpub { margin-left: auto; padding: 4px 12px; border: 1px solid #2a2a2a; border-radius: 999px; font-size: 12.5px; color: #8c8c8c; }
 
-    .label {
-      font-family: var(--mono);
-      font-size: 18px;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--mark);
-    }
-
-    .title {
-      margin: 22px 0 0;
-      font-size: 96px;
-      line-height: 1;
-      font-weight: 500;
-      letter-spacing: -0.04em;
-    }
-
-    .desc {
-      margin: 24px 0 0;
-      font-size: 32px;
-      line-height: 1.45;
-      font-weight: 300;
-      color: var(--soft);
-      max-width: 980px;
-    }
-
-    .tags {
-      margin-top: 40px;
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      font-family: var(--mono);
-      font-size: 18px;
-      letter-spacing: 0.06em;
-      color: var(--soft);
-      padding: 10px 18px;
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    /* terminal AEGIS */
-    #term {
-      margin-top: 44px;
-      padding: 30px 34px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: #131313;
-      font-family: var(--mono);
-      font-size: 22px;
-      line-height: 1.9;
-      color: var(--soft);
-    }
-
-    #term .ln {
-      white-space: nowrap;
-    }
-
-    #term .p {
-      color: var(--mark);
-    }
-
-    .ok {
-      color: #7ed3a2;
-    }
-
-    /* RAS meter */
-    #meters {
-      margin-top: 44px;
-      display: flex;
-      gap: 28px;
-    }
-
-    .meter {
-      flex: 1;
-      padding: 28px 32px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: #171717;
-    }
-
-    .meter .num {
-      font-size: 76px;
-      line-height: 1;
-      font-weight: 500;
-      letter-spacing: -0.04em;
-      color: var(--text);
-    }
-
-    .meter .cap {
-      margin-top: 10px;
-      font-family: var(--mono);
-      font-size: 17px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--faint);
-    }
-
-    #rows {
-      margin-top: 34px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-family: var(--mono);
-      font-size: 21px;
-      color: var(--soft);
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--dot);
-      box-shadow: 0 0 18px rgba(131, 49, 173, 0.9);
-    }
-
-    /* ---------- segmen 4: statement ---------- */
-    #l4a {
-      margin: 0;
-      font-size: 104px;
-      line-height: 1.05;
-      font-weight: 500;
-      letter-spacing: -0.045em;
-      max-width: 1400px;
-    }
-
-    #l4b {
-      margin: 34px 0 0;
-      font-family: var(--mono);
-      font-size: 28px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--mark);
-    }
-
-    /* ---------- segmen 5: URL ---------- */
-    #cta-glow {
-      position: absolute;
-      width: 1100px;
-      height: 520px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(131, 49, 173, 0.45) 0%, rgba(131, 49, 173, 0) 70%);
-      filter: blur(70px);
-    }
-
-    #url {
-      position: relative;
-      font-size: 132px;
-      line-height: 1;
-      font-weight: 500;
-      letter-spacing: -0.045em;
-    }
-
-    #url .ch {
-      display: inline-block;
-    }
-
-    #cursor {
-      display: inline-block;
-      width: 12px;
-      height: 112px;
-      margin-left: 10px;
-      vertical-align: -12px;
-      background: var(--mark);
-    }
-
-    #sign {
-      position: relative;
-      margin: 40px 0 0;
-      font-family: var(--mono);
-      font-size: 22px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--faint);
-    }
-  </style>
+  /* ============ S6 : finale (dark) ============ */
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; perspective: 700px; overflow: hidden; pointer-events: none; }
+  .grid3d { position: absolute; left: -600px; right: -600px; bottom: -160px; height: 900px;
+    transform: rotateX(72deg); transform-origin: 50% 100%;
+    background-image: linear-gradient(rgba(131,49,173,.42) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(131,49,173,.42) 1px, transparent 1px);
+    background-size: 120px 120px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 20%, rgba(0,0,0,.95) 0%, transparent 68%);
+    mask-image: radial-gradient(ellipse at 50% 20%, rgba(0,0,0,.95) 0%, transparent 68%);
+    opacity: 0; }
+  .spark { position: absolute; border-radius: 50%; background: #b574da; box-shadow: 0 0 18px rgba(181,116,218,.9); opacity: 0; }
+  #s6-kicker { position: absolute; top: 286px; left: 0; right: 0; text-align: center; }
+  .fin-url { position: absolute; top: 338px; left: 0; right: 0; text-align: center; font-size: 150px; font-weight: 700;
+    letter-spacing: -.045em; color: #fafafa; line-height: 1; white-space: nowrap; perspective: 1200px; }
+  .fin-url .u { display: inline-block; transform-origin: 50% 100%; }
+  .fin-url .u.pd { color: #b574da; }
+  .cursor { display: inline-block; width: 20px; height: 118px; background: #b574da; border-radius: 5px;
+    margin-left: 14px; vertical-align: -8px; }
+  #s6-sub { position: absolute; top: 556px; left: 0; right: 0; text-align: center; font-size: 32px; color: #b8b8b8; }
+  #s6-socials { position: absolute; top: 648px; left: 0; right: 0; display: flex; justify-content: center; gap: 20px; }
+  .sc { font-family: "Geist Mono", ui-monospace, monospace; font-size: 22px; color: #fafafa; padding: 16px 28px;
+    border: 1px solid #2a2a2a; border-radius: 999px; background: #1d1d1d; }
+</style>
 </head>
 <body>
-  <div id="root"
-       data-composition-id="rezkym-intro"
-       data-start="0"
-       data-duration="30"
-       data-width="1920"
-       data-height="1080"
-       data-fps="60">
+<div id="root" data-composition-id="rezkym-intro" data-start="0" data-duration="48" data-width="1920" data-height="1080" data-fps="60">
 
-    <div id="grid"></div>
-    <div class="glow" id="glow-a"></div>
-    <div class="glow" id="glow-b"></div>
+  <!-- Theme layers: dark base, light wipe, dark wipe (flip back) -->
+  <div id="theme-dark" class="bg"></div>
+  <div id="theme-light" class="bg"></div>
+  <div id="theme-dark2" class="bg"></div>
 
-    <!-- 1. BRAND -->
-    <section class="seg clip" id="seg1" data-start="0" data-duration="7" data-track-index="0">
-      <div class="inner">
-        <div id="mono">Rezky.M</div>
-        <h1 id="name">Rezky Maulana</h1>
-        <p id="role">Product &amp; Systems Architect</p>
-        <div id="rule"></div>
-        <p id="meta">AI-assisted development</p>
-      </div>
-    </section>
-
-    <!-- 2. AEGIS -->
-    <section class="seg clip" id="seg2" data-start="7" data-duration="7" data-track-index="0">
-      <div class="inner">
-        <div class="card">
-          <div class="label">Project 01</div>
-          <h2 class="title">AEGIS</h2>
-          <p class="desc">Offline encryption, signing and key management engine — a single Python file,
-            no network, no dependency chain.</p>
-          <div id="term">
-            <div class="ln" id="t1"><span class="p">$</span> aegis keygen --offline</div>
-            <div class="ln" id="t2">vault: 12 keys sealed</div>
-            <div class="ln" id="t3"><span class="ok">status: local only ✓</span></div>
-          </div>
-          <div class="tags">
-            <span class="tag">Python</span>
-            <span class="tag">Cybersecurity</span>
-            <span class="tag">Vibecode</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. RAS -->
-    <section class="seg clip" id="seg3" data-start="14" data-duration="7" data-track-index="0">
-      <div class="inner">
-        <div class="card">
-          <div class="label">Project 02</div>
-          <h2 class="title">RAS</h2>
-          <p class="desc">Quality gate for AI agent deliverables — weighted rubric, hard fails,
-            eval cases.</p>
-          <div id="meters">
-            <div class="meter">
-              <div class="num"><span id="score">0</span></div>
-              <div class="cap">point rubric</div>
-            </div>
-            <div class="meter">
-              <div class="num"><span id="fails">0</span></div>
-              <div class="cap">hard fails</div>
-            </div>
-          </div>
-          <div id="rows">
-            <div class="row" id="r1"><span class="dot"></span> source-tier verification</div>
-            <div class="row" id="r2"><span class="dot"></span> four activation tiers</div>
-            <div class="row" id="r3"><span class="dot"></span> 35 eval cases</div>
-          </div>
-          <div class="tags">
-            <span class="tag">agent skill</span>
-            <span class="tag">LLM</span>
-            <span class="tag">harness</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. STATEMENT -->
-    <section class="seg clip" id="seg4" data-start="21" data-duration="4" data-track-index="0">
-      <div class="inner">
-        <h2 id="l4a">Built with<br />AI-assisted workflow</h2>
-        <p id="l4b">shared hosting · zero budget</p>
-      </div>
-    </section>
-
-    <!-- 5. URL -->
-    <section class="seg clip" id="seg5" data-start="25" data-duration="5" data-track-index="0">
-      <div class="inner">
-        <div id="cta-glow"></div>
-        <div id="url">rezkym.page.gd<span id="cursor"></span></div>
-        <p id="sign">Rezky Maulana · 2026</p>
-      </div>
-    </section>
-
-    <div id="vignette"></div>
+  <!-- Ambient glow, always moving -->
+  <div id="ambient">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
   </div>
 
-  <script>
-    (function () {
-      // Pecah URL jadi per huruf agar bisa muncul berurutan.
-      var url = document.getElementById("url");
-      var text = "rezkym.page.gd";
-      var frag = "";
-      for (var i = 0; i < text.length; i++) {
-        frag += '<span class="ch">' + text[i] + "</span>";
-      }
-      url.innerHTML = frag + '<span id="cursor"></span>';
+  <!-- ================= S1 : brand intro ================= -->
+  <section id="s1" class="seg clip" data-start="0" data-duration="7.4" data-track-index="0">
+    <div class="stage">
+      <div class="cam" id="s1-cam">
+        <div class="thumb t1"><div class="shot"><img src="assets/images/site/projects.png" alt="" /></div></div>
+        <div class="thumb t2"><div class="shot"><img src="assets/images/site/home-light.png" alt="" /></div></div>
+        <div class="thumb t3"><div class="shot"><img src="assets/images/site/about.png" alt="" /></div></div>
+        <div class="thumb t4"><div class="shot"><img src="assets/images/gh/github-profile.png" alt="" /></div></div>
+        <div class="thumb t5"><div class="shot"><img src="assets/images/site/contact.png" alt="" /></div></div>
+        <div class="thumb t6"><div class="shot"><img src="assets/images/site/product.png" alt="" /></div></div>
 
-      var tl = gsap.timeline({ paused: true });
+        <div class="brandchip"><span class="bmark">Rezky.M</span><span class="bdot"></span></div>
 
-      // ---------- latar bergerak sepanjang 30 detik ----------
-      tl.fromTo("#glow-a", { x: -140, y: -80, scale: 1 },
-        { x: 160, y: 120, scale: 1.16, duration: 30, ease: "sine.inOut" }, 0);
-      tl.fromTo("#glow-b", { x: 150, y: 110, scale: 1.12 },
-        { x: -120, y: -90, scale: 0.94, duration: 30, ease: "sine.inOut" }, 0);
-      tl.fromTo("#grid", { backgroundPositionY: "0px", backgroundPositionX: "0px" },
-        { backgroundPositionY: "160px", backgroundPositionX: "80px", duration: 30, ease: "none" }, 0);
+        <div class="hero-wrap">
+          <div class="kicker s1k" id="s1-kicker">PERSONAL PORTFOLIO · 2026</div>
+          <h1 class="hero" id="s1-hero">
+            <span class="w"><span class="wi" id="s1-w1">Rezky</span></span>
+            <span class="w"><span class="wi" id="s1-w2"><span class="grad">Maulana</span><span class="pdot">.</span></span></span>
+          </h1>
+          <p class="sub" id="s1-sub">17-year-old student building real systems through vibecoding and AI-assisted workflows.</p>
+          <div class="chips" id="s1-chips">
+            <span class="chip">Product &amp; Systems Architect</span>
+            <span class="chip">AI-Assisted Development</span>
+          </div>
+        </div>
 
-      // ---------- 1. brand (0 - 7) ----------
-      tl.fromTo("#mono", { opacity: 0, scale: 0.9 },
-        { opacity: 1, scale: 1, duration: 1.0, ease: "power3.out" }, 0.15);
-      tl.fromTo("#name", { opacity: 0, y: 60 },
-        { opacity: 1, y: 0, duration: 1.1, ease: "power3.out" }, 1.05);
-      tl.fromTo("#role", { opacity: 0, y: 34 },
-        { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 1.7);
-      tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "power2.inOut" }, 2.0);
-      tl.fromTo("#meta", { opacity: 0 }, { opacity: 1, duration: 0.9 }, 2.5);
-      tl.to("#seg1 .inner", { opacity: 0, y: -50, duration: 0.65, ease: "power2.in" }, 6.35);
+        <div id="s1-url">rezkym.page.gd</div>
+      </div>
+    </div>
+  </section>
 
-      // ---------- 2. AEGIS (7 - 14) ----------
-      tl.fromTo("#seg2 .inner", { opacity: 0, y: 100 },
-        { opacity: 1, y: 0, duration: 0.85, ease: "power3.out" }, 7.0);
-      tl.fromTo("#seg2 .card", { y: 40 }, { y: 0, duration: 6.2, ease: "sine.inOut" }, 7.0);
-      tl.fromTo("#t1", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.4 }, 7.95);
-      tl.fromTo("#t2", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.4 }, 8.75);
-      tl.fromTo("#t3", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.4 }, 9.55);
-      tl.to("#seg2 .inner", { opacity: 0, y: -80, duration: 0.65, ease: "power2.in" }, 13.35);
+  <!-- ================= S2 : live site + theme flip ================= -->
+  <section id="s2" class="seg clip" data-start="6.7" data-duration="10.5" data-track-index="1">
+    <div class="stage">
+      <div class="cam" id="s2-cam">
+        <div class="s2-copy">
+          <div class="copy on-dark" id="s2-copy-dark">
+            <div class="kicker on-d">LIVE · BUILT FROM SCRATCH</div>
+            <h2 class="s2-h">rezkym.page.gd</h2>
+            <p class="s2-p">Portofolio pribadi yang aku bangun dari nol — jalan di shared hosting gratis.</p>
+            <span class="tg"><i></i>dark mode</span>
+          </div>
+          <div class="copy on-light" id="s2-copy-light">
+            <div class="kicker on-l">LIVE · BUILT FROM SCRATCH</div>
+            <h2 class="s2-h">rezkym.page.gd</h2>
+            <p class="s2-p">Portofolio pribadi yang aku bangun dari nol — jalan di shared hosting gratis.</p>
+            <span class="tg"><i></i>light mode</span>
+          </div>
+        </div>
 
-      // ---------- 3. RAS (14 - 21) ----------
-      tl.fromTo("#seg3 .inner", { opacity: 0, x: 140 },
-        { opacity: 1, x: 0, duration: 0.9, ease: "power3.out" }, 14.0);
-      tl.fromTo("#seg3 .card", { y: 30 }, { y: -20, duration: 6.4, ease: "sine.inOut" }, 14.0);
+        <div class="mw" id="s2-mw">
+          <div class="mock" id="s2-mock">
+            <div class="bar" id="s2-bar">
+              <div class="dots"><i></i><i></i><i></i></div>
+              <div id="s2-addr">rezkym.page.gd</div>
+              <div class="tswitch" id="s2-ts"><i></i></div>
+            </div>
+            <div class="vp">
+              <img id="img-dark" src="assets/images/site/home-dark.png" alt="" />
+              <img id="img-light" src="assets/images/site/home-light.png" alt="" />
+            </div>
+          </div>
+        </div>
 
-      var score = { v: 0 };
-      tl.to(score, {
-        v: 100, duration: 1.3, ease: "power2.out",
-        onUpdate: function () { document.getElementById("score").textContent = Math.round(score.v); }
-      }, 14.7);
+        <div class="floatbadge" id="s2-b1">HTML · CSS · JS</div>
+        <div class="floatbadge" id="s2-b2">shared hosting · gratis</div>
+      </div>
+    </div>
+  </section>
 
-      var fails = { v: 0 };
-      tl.to(fails, {
-        v: 10, duration: 0.9, ease: "power2.out",
-        onUpdate: function () { document.getElementById("fails").textContent = Math.round(fails.v); }
-      }, 15.5);
+  <!-- ================= S3 : projects fan ================= -->
+  <section id="s3" class="seg clip" data-start="16.6" data-duration="10.0" data-track-index="2">
+    <div class="stage">
+      <div class="cam" id="s3-cam">
+        <div class="s3-head">
+          <div class="kicker on-l" id="s3-kicker">SELECTED WORK</div>
+          <h2 class="h-dark" id="s3-title">Projects<span class="pd">.</span></h2>
+        </div>
 
-      tl.fromTo("#r1", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.45 }, 16.6);
-      tl.fromTo("#r2", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.45 }, 17.15);
-      tl.fromTo("#r3", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.45 }, 17.7);
-      tl.to("#seg3 .inner", { opacity: 0, x: -160, duration: 0.7, ease: "power2.in" }, 20.3);
+        <div class="fan" id="s3-fan">
+          <div class="pcard" id="pc1" style="left:74px">
+            <div class="pinner">
+              <div class="ptags"><span>Python</span><span>Cybersecurity</span><span>Vibecode</span></div>
+              <div class="pname">AEGIS</div>
+              <p class="pdesc">Offline encryption, signing &amp; key management in a single Python file.</p>
+              <div class="pfoot"><span>Rezkymaulanaidh/AEGIS</span><span class="pstar">★ 2</span></div>
+            </div>
+          </div>
+          <div class="pcard" id="pc2" style="left:434px">
+            <div class="pinner">
+              <div class="ptags"><span>School</span><span>SoloDev</span><span>Vibecode</span></div>
+              <div class="pname">SMAN2BT</div>
+              <p class="pdesc">Portal informasi sekolah &amp; OSIS. Proyek pribadi, kode privat.</p>
+              <div class="pfoot"><span>sman2bt</span><span class="pstar">★ 2</span></div>
+            </div>
+          </div>
+          <div class="pcard" id="pc3" style="left:794px">
+            <div class="pinner">
+              <div class="ptags"><span>agent skill</span><span>llm</span><span>harness</span></div>
+              <div class="pname">RAS</div>
+              <p class="pdesc">Quality gate for AI agent deliverables: 100-point rubric, 10 hard fails, 35 eval cases.</p>
+              <div class="pfoot"><span>rezky-agent-skill</span><span class="pstar">★ 4</span></div>
+            </div>
+          </div>
+          <div class="pcard" id="pc4" style="left:1154px">
+            <div class="pinner">
+              <div class="ptags"><span>IT</span></div>
+              <div class="pname">Starprint</div>
+              <p class="pdesc">Semi-automated policy-safe YouTube pipeline for psychology content.</p>
+              <div class="pfoot"><span>Rezkymaulanaid/Starprint</span><span class="pstar"></span></div>
+            </div>
+          </div>
+          <div class="pcard" id="pc5" style="left:1514px">
+            <div class="pinner">
+              <div class="ptags"><span>OS</span><span>Linux</span></div>
+              <div class="pname">KupuOS</div>
+              <p class="pdesc">Sistem operasi eksperimental untuk laptop lama: Debian 13, IceWM, asisten AI Rust.</p>
+              <div class="pfoot"><span>Rezkymaulanaidh/KupuOS</span><span class="pstar">★ 2</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      // ---------- 4. statement (21 - 25) ----------
-      tl.fromTo("#seg4 .inner", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 21.0);
-      tl.fromTo("#l4a", { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 21.05);
-      tl.fromTo("#l4b", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 21.9);
-      tl.to("#seg4 .inner", { opacity: 0, y: -40, duration: 0.6, ease: "power2.in" }, 24.35);
+  <!-- ================= S4 : pages rail ================= -->
+  <section id="s4" class="seg clip" data-start="25.7" data-duration="5.9" data-track-index="3">
+    <div class="stage">
+      <div class="cam" id="s4-cam">
+        <div class="s4-head">
+          <div class="kicker on-l" id="s4-kicker">EVERY PAGE</div>
+          <h2 class="h-dark" id="s4-title">Fast &amp; light, everywhere<span class="pd">.</span></h2>
+        </div>
 
-      // ---------- 5. URL (25 - 30) ----------
-      tl.fromTo("#seg5 .inner", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 25.0);
-      tl.fromTo("#seg5 .ch", { opacity: 0, y: 22 },
-        { opacity: 1, y: 0, duration: 0.42, stagger: 0.05, ease: "power2.out" }, 25.25);
-      tl.fromTo("#cta-glow", { opacity: 0, scale: 0.88 },
-        { opacity: 1, scale: 1.08, duration: 2.4, ease: "sine.inOut" }, 25.4);
-      tl.fromTo("#sign", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 26.4);
-      tl.to("#cursor", { opacity: 0, duration: 0.28, repeat: 7, yoyo: true, ease: "none" }, 26.0);
+        <div class="rail" id="s4-rail">
+          <div class="pagecard" id="pg1" style="left:60px">
+            <div class="pinner2">
+              <div class="pshot"><img src="assets/images/site/about.png" alt="" /></div>
+              <div class="plabel">About <em>01</em></div>
+            </div>
+          </div>
+          <div class="pagecard" id="pg2" style="left:520px">
+            <div class="pinner2">
+              <div class="pshot"><img src="assets/images/site/product.png" alt="" /></div>
+              <div class="plabel">Product <em>02</em></div>
+            </div>
+          </div>
+          <div class="pagecard" id="pg3" style="left:980px">
+            <div class="pinner2">
+              <div class="pshot"><img src="assets/images/site/blog.png" alt="" /></div>
+              <div class="plabel">Blog <em>03</em></div>
+            </div>
+          </div>
+          <div class="pagecard" id="pg4" style="left:1440px">
+            <div class="pinner2">
+              <div class="pshot"><img src="assets/images/site/contact.png" alt="" /></div>
+              <div class="plabel">Contact <em>04</em></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      window.__timelines["rezkym-intro"] = tl;
-    })();
-  </script>
+  <!-- ================= S5 : github profile ================= -->
+  <section id="s5" class="seg clip" data-start="31.0" data-duration="9.8" data-track-index="4">
+    <div class="stage">
+      <div class="cam" id="s5-cam">
+        <div class="s5-left">
+          <div class="ava-wrap" id="s5-ava">
+            <img class="ava" src="assets/images/gh/avatar.png" alt="" />
+            <div class="ava-ring" id="s5-ring"></div>
+          </div>
+          <div class="gh-name" id="s5-name">RezkyFLura</div>
+          <div class="gh-login" id="s5-login">@Rezkymaulanaidh</div>
+          <div class="gh-stats" id="s5-stats">
+            <div class="stat"><b>5</b><span>repos</span></div>
+            <div class="stat"><b>18</b><span>stars</span></div>
+            <div class="stat"><b>81</b><span>contributions</span></div>
+          </div>
+        </div>
+
+        <div class="s5-right">
+          <div class="kicker on-d" id="s5-kicker">OPEN SOURCE</div>
+          <h2 id="s5-title">github.com/<span>Rezkymaulanaidh</span></h2>
+          <div class="repos" id="s5-repos">
+            <div class="repo" id="rp1">
+              <div class="rtop"><span class="rname">rezky-agent-skill</span><span class="rstar">★ 4</span></div>
+              <div class="rdesc">Quality gate for AI agent deliverables</div>
+              <div class="rmeta"><i class="dot py"></i>Python<span class="rpub">Public</span></div>
+            </div>
+            <div class="repo" id="rp2">
+              <div class="rtop"><span class="rname">AEGIS</span><span class="rstar">★ 2</span></div>
+              <div class="rdesc">Offline encryption, signing &amp; key management</div>
+              <div class="rmeta"><i class="dot py"></i>Python<span class="rpub">Public</span></div>
+            </div>
+            <div class="repo" id="rp3">
+              <div class="rtop"><span class="rname">KupuOS</span><span class="rstar">★ 2</span></div>
+              <div class="rdesc">Experimental OS for old laptops</div>
+              <div class="rmeta"><i class="dot rs"></i>Rust<span class="rpub">Public</span></div>
+            </div>
+            <div class="repo" id="rp4">
+              <div class="rtop"><span class="rname">sman2bt</span><span class="rstar">★ 2</span></div>
+              <div class="rdesc">School information portal &amp; OSIS</div>
+              <div class="rmeta"><i class="dot na"></i>—<span class="rpub">Public</span></div>
+            </div>
+            <div class="repo" id="rp5">
+              <div class="rtop"><span class="rname">RezkyProjectVideoAI</span><span class="rstar">★ 1</span></div>
+              <div class="rdesc">This video's repo — HTML motion graphics pipeline</div>
+              <div class="rmeta"><i class="dot js"></i>JavaScript<span class="rpub">Public</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= S6 : finale ================= -->
+  <section id="s6" class="seg clip" data-start="39.6" data-duration="8.4" data-track-index="5">
+    <div class="stage">
+      <div class="cam" id="s6-cam">
+        <div class="floor"><div class="grid3d" id="s6-grid"></div></div>
+
+        <span class="spark" style="left:260px; top:760px; width:6px; height:6px"></span>
+        <span class="spark" style="left:480px; top:300px; width:4px; height:4px"></span>
+        <span class="spark" style="left:1500px; top:820px; width:7px; height:7px"></span>
+        <span class="spark" style="left:1720px; top:380px; width:5px; height:5px"></span>
+        <span class="spark" style="left:980px; top:180px; width:4px; height:4px"></span>
+        <span class="spark" style="left:1320px; top:620px; width:6px; height:6px"></span>
+        <span class="spark" style="left:640px; top:900px; width:5px; height:5px"></span>
+        <span class="spark" style="left:1180px; top:880px; width:4px; height:4px"></span>
+
+        <div class="kicker on-d" id="s6-kicker">LET'S BUILD SOMETHING</div>
+
+        <div class="fin-url" id="s6-url">
+          <span class="u">r</span><span class="u">e</span><span class="u">z</span><span class="u">k</span><span class="u">y</span><span class="u">m</span><span class="u pd">.</span><span class="u">p</span><span class="u">a</span><span class="u">g</span><span class="u">e</span><span class="u pd">.</span><span class="u">g</span><span class="u">d</span><span class="cursor" id="s6-cursor"></span>
+        </div>
+
+        <div id="s6-sub">Rezky Maulana — Product &amp; Systems Architect</div>
+
+        <div id="s6-socials">
+          <span class="sc">github.com/Rezkymaulanaidh</span>
+          <span class="sc">t.me/RezkyMcOfficial</span>
+          <span class="sc">rezkymaulanaofc@protonmail.com</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  var tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+
+  /* ---------- ambient glow: continuous for the full 48s ---------- */
+  tl.fromTo(".blob-a", { x: 0, y: 0, scale: 1 }, { x: 430, y: 270, scale: 1.28, duration: 12, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0);
+  tl.fromTo(".blob-b", { x: 0, y: 0, scale: 1 }, { x: -380, y: -230, scale: 1.35, duration: 16, ease: "sine.inOut", yoyo: true, repeat: 2 }, 0);
+
+  /* ---------- theme flip 1: dark -> light at 11s ---------- */
+  tl.fromTo("#theme-light",
+    { clipPath: "circle(0% at 1720px 88px)" },
+    { clipPath: "circle(170% at 1720px 88px)", duration: 0.9, ease: "power2.inOut" }, 11.0);
+
+  /* ---------- S1 : brand intro (0 - 7.4) ---------- */
+  tl.fromTo("#s1-cam", { scale: 1 }, { scale: 1.07, duration: 7.4, ease: "none" }, 0);
+  tl.fromTo(".thumb", { z: -1100, opacity: 0 }, { z: 0, opacity: 1, duration: 1.9, ease: "expo.out", stagger: 0.1 }, 0.05);
+  tl.fromTo(".shot", { y: 24 }, { y: -24, duration: 2.9, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.07 }, 1.4);
+  tl.fromTo("#s1-kicker", { y: -28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: "expo.out" }, 0.25);
+  tl.fromTo("#s1-w1", { yPercent: 120 }, { yPercent: 0, duration: 1.25, ease: "expo.out" }, 0.40);
+  tl.fromTo("#s1-w2", { yPercent: 120 }, { yPercent: 0, duration: 1.25, ease: "expo.out" }, 0.54);
+  tl.fromTo("#s1-sub", { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0 }, 1.25);
+  tl.fromTo("#s1-chips .chip", { y: 26, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, stagger: 0.12 }, 1.62);
+  tl.fromTo("#s1-url", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 }, 2.0);
+  tl.to("#s1-cam", { opacity: 0, duration: 0.5, ease: "power1.in" }, 6.75);
+
+  /* ---------- S2 : live site + theme flip (6.7 - 17.2) ---------- */
+  tl.fromTo("#s2-cam", { scale: 1 }, { scale: 1.05, duration: 10.1, ease: "none" }, 6.7);
+  tl.fromTo("#s2-copy-dark", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 1.2, ease: "expo.out" }, 6.85);
+  tl.fromTo("#s2-mw", { x: 260, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, ease: "expo.out" }, 6.85);
+  tl.fromTo("#s2-mock", { rotationY: -24, rotationX: 8 }, { rotationY: 4, rotationX: -2, duration: 10.1, ease: "sine.inOut" }, 6.9);
+  tl.fromTo("#img-dark", { y: 0 }, { y: -1450, duration: 10.1, ease: "none" }, 6.9);
+  tl.fromTo("#img-light", { y: 0 }, { y: -1450, duration: 10.1, ease: "none" }, 6.9);
+  tl.fromTo("#img-light", { opacity: 0 }, { opacity: 1, duration: 0.55, ease: "power1.inOut" }, 11.0);
+  tl.to("#s2-copy-dark", { opacity: 0, duration: 0.45, ease: "power1.inOut" }, 10.95);
+  tl.fromTo("#s2-copy-light", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 11.05);
+  tl.to("#s2-bar", { backgroundColor: "#ffffff", borderBottomColor: "#e1e1e4", duration: 0.5, ease: "power1.inOut" }, 11.0);
+  tl.to("#s2-addr", { backgroundColor: "#f3f3f4", borderColor: "#e1e1e4", color: "#4a4a4f", duration: 0.5, ease: "power1.inOut" }, 11.0);
+  tl.to("#s2-ts", { backgroundColor: "#ffffff", borderColor: "#e1e1e4", duration: 0.5, ease: "power1.inOut" }, 11.0);
+  tl.to("#s2-mock", { backgroundColor: "#ffffff", borderColor: "#e1e1e4", duration: 0.5, ease: "power1.inOut" }, 11.0);
+  tl.to(".dots i", { backgroundColor: "#d4d4d8", duration: 0.5, ease: "power1.inOut" }, 11.0);
+  tl.fromTo("#s2-b1", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 7.6);
+  tl.fromTo("#s2-b2", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 8.0);
+  tl.to("#s2-b1", { y: -12, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: 1 }, 8.6);
+  tl.to("#s2-b2", { y: 12, duration: 2.8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 9.0);
+  tl.to("#s2-cam", { opacity: 0, duration: 0.45, ease: "power1.in" }, 16.35);
+
+  /* ---------- S3 : projects fan (16.6 - 26.6) ---------- */
+  tl.fromTo("#s3-cam", { scale: 1 }, { scale: 1.05, duration: 9.2, ease: "none" }, 16.6);
+  tl.fromTo("#s3-kicker", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 16.95);
+  tl.fromTo("#s3-title", { y: 56, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: "expo.out" }, 17.05);
+  var pcRY = [24, 12, 0, -12, -24];
+  var pcZ = [-180, -70, 40, -70, -180];
+  for (var i = 0; i < 5; i++) {
+    tl.fromTo("#pc" + (i + 1),
+      { opacity: 0, rotationY: pcRY[i] + (i - 2) * 55, z: -520, y: 90 },
+      { opacity: 1, rotationY: pcRY[i], z: pcZ[i], y: 0, duration: 1.5, ease: "expo.out" },
+      17.25 + i * 0.11);
+  }
+  tl.to(".pinner", { y: -16, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.1 }, 19.0);
+  tl.to("#s3-cam", { opacity: 0, duration: 0.4, ease: "power1.in" }, 25.45);
+
+  /* ---------- S4 : pages rail (25.7 - 31.6) ---------- */
+  tl.fromTo("#s4-cam", { scale: 1 }, { scale: 1.05, duration: 5.6, ease: "none" }, 25.7);
+  tl.fromTo("#s4-rail", { x: 80 }, { x: -80, duration: 5.9, ease: "sine.inOut" }, 25.7);
+  tl.fromTo("#s4-kicker", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 25.95);
+  tl.fromTo("#s4-title", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: "expo.out" }, 26.05);
+  var pgRY = [26, 9, -9, -26];
+  var pgZ = [-120, -30, 10, -90];
+  for (var j = 0; j < 4; j++) {
+    tl.fromTo("#pg" + (j + 1),
+      { opacity: 0, rotationY: (j - 1.5) * 60, z: -600, x: j < 2 ? -60 : 60 },
+      { opacity: 1, rotationY: pgRY[j], z: pgZ[j], x: 0, duration: 1.25, ease: "expo.out" },
+      26.2 + j * 0.1);
+  }
+  tl.to(".pinner2", { y: -14, duration: 2.0, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.08 }, 27.2);
+  tl.to("#s4-cam", { opacity: 0, duration: 0.45, ease: "power1.in" }, 30.75);
+
+  /* ---------- theme flip 2: light -> dark at 30.9 ---------- */
+  tl.fromTo("#theme-dark2",
+    { clipPath: "circle(0% at 1720px 88px)" },
+    { clipPath: "circle(170% at 1720px 88px)", duration: 0.85, ease: "power2.inOut" }, 30.9);
+
+  /* ---------- S5 : github profile (31.0 - 40.8) ---------- */
+  tl.fromTo("#s5-cam", { scale: 1 }, { scale: 1.05, duration: 9.1, ease: "none" }, 31.0);
+  tl.fromTo("#s5-ring", { rotation: 0 }, { rotation: 130, duration: 9.1, ease: "none" }, 31.0);
+  tl.fromTo("#s5-ava", { rotationY: -80, z: -260, opacity: 0, scale: 0.85 },
+    { rotationY: 0, z: 0, opacity: 1, scale: 1, duration: 1.35, ease: "expo.out" }, 31.15);
+  tl.to("#s5-ava", { y: -14, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 32.7);
+  tl.fromTo("#s5-name", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, 31.7);
+  tl.fromTo("#s5-login", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, 31.82);
+  tl.fromTo("#s5-stats .stat", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.1 }, 32.05);
+  tl.fromTo("#s5-kicker", { y: -22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 31.5);
+  tl.fromTo("#s5-title", { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: "expo.out" }, 31.65);
+  tl.fromTo(".repo", { x: 110, rotationY: -28, opacity: 0 },
+    { x: 0, rotationY: 0, opacity: 1, duration: 0.95, ease: "expo.out", stagger: 0.1 }, 32.15);
+  tl.to(".repo", { y: -8, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.12 }, 34.1);
+  tl.to("#s5-cam", { opacity: 0, duration: 0.45, ease: "power1.in" }, 39.4);
+
+  /* ---------- S6 : finale (39.6 - 48) ---------- */
+  tl.fromTo("#s6-cam", { scale: 1 }, { scale: 1.08, duration: 8.4, ease: "none" }, 39.6);
+  tl.fromTo("#s6-kicker", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 39.85);
+  tl.fromTo("#s6-grid", { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "power1.out" }, 39.7);
+  tl.fromTo("#s6-grid", { backgroundPosition: "0px 0px" }, { backgroundPosition: "0px -1080px", duration: 8.4, ease: "none" }, 39.6);
+  tl.fromTo(".u", { rotationX: -95, y: 70, opacity: 0 },
+    { rotationX: 0, y: 0, opacity: 1, duration: 0.85, ease: "back.out(1.5)", stagger: 0.045 }, 40.1);
+  tl.fromTo("#s6-sub", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 40.9);
+  tl.fromTo("#s6-socials .sc", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.1 }, 41.25);
+  tl.fromTo(".spark", { y: 60, opacity: 0, scale: 0.6 },
+    { y: -170, opacity: 0.85, scale: 1, duration: 3.4, ease: "sine.out", stagger: 0.32 }, 40.1);
+  for (var t = 41.0; t < 47.4; t += 0.78) {
+    tl.set("#s6-cursor", { opacity: 0 }, t);
+    tl.set("#s6-cursor", { opacity: 1 }, t + 0.39);
+  }
+
+  /* Anchor timeline to exactly 48s */
+  tl.set({}, {}, 48);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["rezkym-intro"] = tl;
+})();
+</script>
 </body>
 </html>

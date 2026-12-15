@@ -6,3 +6,6 @@ out/
 
 # JANGAN mengabaikan assets/audio/ — audio adalah input user dan wajib di-commit.
 # JANGAN mengabaikan compositions/ — setiap video hidup di sana.
+
+# Folder screenshot mentah (salinan terpakai ada di assets/images/)
+FotoR/

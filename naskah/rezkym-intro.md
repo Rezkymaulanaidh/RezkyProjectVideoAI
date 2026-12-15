@@ -1,101 +1,37 @@
-# rezkym-intro — naskah VO
+# Naskah VO — rezkym-intro
 
-Video: `compositions/rezkym-intro.html` · 1920×1080 · 60fps · ±30 detik
-Gaya: identitas situs (bg `#141414`, aksen ungu `#8331ad`, teks `#fafafa`, font Geist)
-Bahasa: campur Indonesia–Inggris, mengikuti cara kamu menulis di situs.
+- Composition: `compositions/rezkym-intro.html`
+- Durasi video: **48 detik**, 1920×1080, 60fps
+- Gaya VO: bahasa campur Indonesia–Inggris, santai, personal. ±150 kata/menit (±2,5 kata/detik).
+- Nama file VO: `assets/audio/vo/rezkym-intro.wav` (satu file penuh 48 dtk; kalau mau per segmen, pakai `rezkym-intro-1.wav` … `-6.wav` lalu kabari saya)
 
-Total perkiraan VO: **±27 detik** (±68 kata, asumsi 2,5 kata/detik).
-Durasi final mengikuti file VO asli setelah kamu rekam (`ffprobe`).
+## Segmen & VO
 
----
-
-## Segmen 1 — 0:00–0:07 (7 dtk)
-
-**Teks di layar**
-- `Rezky Maulana`
-- `Product & Systems Architect`
-- `AI-assisted development`
-
-**VO**
-> Halo, aku Rezky Maulana. Tujuh belas tahun, dan aku bangun sistem nyata lewat vibecoding.
-
-**Visual**: monogram `Rezky.M` muncul di tengah, glow ungu lembut, nama diiris masuk dari bawah,
-subtitle stagger. Garis horizontal tipis bergerak pelan sepanjang frame.
-
----
-
-## Segmen 2 — 0:07–0:14 (7 dtk)
-
-**Teks di layar**
-- `AEGIS`
-- `offline encryption · signing · key management`
-- tag: `Python` `Cybersecurity`
-
-**VO**
-> Bukan cuma tutorial. AEGIS — engine enkripsi, signing, dan key management, satu file Python.
-
-**Visual**: kartu proyek naik dari bawah (gelap, border tipis, sudut membulat 20px), isi kartu
-seperti terminal yang mengetik sendiri, kursor berkedip, partikel ungu halus di belakang kartu.
-
----
-
-## Segmen 3 — 0:14–0:21 (7 dtk)
-
-**Teks di layar**
-- `RAS`
-- `quality gate for AI agent output`
-- tag: `agent skill` `LLM` `harness`
-
-**VO**
-> Lalu RAS: quality gate untuk output AI agent. Rubrik seratus poin, sepuluh hard fail.
-
-**Visual**: kartu AEGIS bergeser keluar, kartu RAS masuk dengan arah berlawanan. Angka `100`
-dan `10` berjalan naik (count-up), baris rubrik menyala satu per satu dengan centang.
-
----
-
-## Segmen 4 — 0:21–0:25 (4 dtk)
-
-**Teks di layar**
-- `Dibangun dengan AI-assisted workflow`
-- `shared hosting · zero budget`
-
-**VO**
-> Semua jalan di hosting gratis, dibangun dengan workflow AI-assisted.
-
-**Visual**: dua kartu mengecil ke sudut, grid halus bergerak, teks tengah berganti cepat tapi
-halus (cross-fade 0,4 dtk).
-
----
-
-## Segmen 5 — 0:25–0:30 (5 dtk)
-
-**Teks di layar**
-- `rezkym.page.gd`
-- `Rezky Maulana · 2026`
-
-**VO**
-> Kalau kamu butuh sistem yang benar-benar jalan — rezkym dot page dot g d.
-
-**Visual**: URL muncul huruf per huruf di tengah, kursor berkedip, glow ungu menguat lalu meredup.
-Frame terakhir menahan 0,8 dtk sebelum potong.
-
----
-
-## Daftar audio yang perlu kamu siapkan
-
-Agen **tidak** membuat audio apa pun. Ini daftar cue-nya; taruh di folder sesuai kolom.
-
-| File | Folder | Dipakai di | Catatan |
+| # | Waktu | Visual | VO (dibaca persis) |
 |---|---|---|---|
-| `vo/rezkym-intro.wav` | `assets/audio/vo/` | seluruh video | hasil rekaman naskah di atas, WAV 48 kHz |
-| `sfx/riser-intro.wav` | `assets/audio/sfx/` | 0:00–0:01 | riser lembut, naik ke segmen 1 |
-| `sfx/whoosh-card-1.wav` | `assets/audio/sfx/` | 0:07 | transisi kartu AEGIS masuk |
-| `sfx/whoosh-card-2.wav` | `assets/audio/sfx/` | 0:14 | transisi kartu RAS masuk |
-| `sfx/typing-loop.wav` | `assets/audio/sfx/` | 0:08–0:13 | ketikan keyboard halus, rendah |
-| `sfx/tick-check.wav` | `assets/audio/sfx/` | 0:17–0:20 | centang rubrik, 3–4 kali |
-| `sfx/impact-url.wav` | `assets/audio/sfx/` | 0:25 | dampak rendah saat URL muncul |
-| `bgm/rezkym-theme.mp3` | `assets/audio/bgm/` | 0:00–0:30 | musik minimal-tech hangat, volume ±0,12 |
+| 1 | 0:00 – 0:07.4 | **Dark mode.** Brand intro: "Rezky Maulana.", 6 kartu screenshot situs melayang 3D di belakang, chip role, URL kecil. | "Halo, aku Rezky Maulana — tujuh belas tahun, dan aku bangun sistem nyata lewat vibecoding." |
+| 2 | 0:07.4 – 0:11.0 | Mock browser 3D menampilkan `rezkym.page.gd` versi gelap, halaman di-scroll. | "Ini rezkym.page.gd — portofolio yang aku bangun sendiri, jalan di shared hosting gratis." |
+| 2 | 0:11.0 – 0:17.2 | **Flip ke light mode.** Wipe lingkaran dari tombol tema, halaman & chrome berubah putih, versi terang ter-scroll. | "Dan seperti situsnya, ada dark mode... dan light mode." |
+| 3 | 0:17.2 – 0:26.6 | Light mode. Judul "Projects." dan 5 kartu proyek tersusun kipas 3D: AEGIS, SMAN2BT, RAS, Starprint, KupuOS. | "AEGIS, engine enkripsi offline satu file Python. RAS, quality gate untuk AI agent. KupuOS, sistem operasi eksperimental untuk laptop lama." |
+| 4 | 0:26.6 – 0:31.0 | Light mode. Judul "Fast & light, everywhere." dengan 4 kartu halaman About / Product / Blog / Contact meluncur 3D. | "Ada about, product, blog, contact — semuanya cepat dan ringan." |
+| 5 | 0:31.0 – 0:39.8 | **Flip balik ke dark mode.** Profil GitHub: avatar, nama RezkyFLura, `@Rezkymaulanaidh`, stat 5 repos / 18 stars / 81 contributions, 5 repo masuk satu per satu. | "Dan ya, lihat GitHub-ku di Rezkymaulanaidh. Lima repo: Rust, Python, JavaScript. Total delapan belas bintang." |
+| 6 | 0:39.8 – 0:48.0 | Dark finale: lantai grid 3D bergerak, URL `rezkym.page.gd` muncul per huruf, cursor berkedip, chip kontak. | "Butuh sistem yang benar-benar jalan? Kunjungi rezkym.page.gd. Terima kasih sudah mampir." |
 
-Kalau ada cue yang tidak kamu punya, bilang saja — saya hilangkan cue itu dari composition
-(tidak boleh merujuk file yang belum ada). Sumber bebas: Freesound, Mixkit, Pixabay Audio.
+## Audio yang perlu kamu siapkan (semua diunggah manual)
+
+| File | Waktu pakai | Keterangan | Status |
+|---|---|---|---|
+| `assets/audio/vo/rezkym-intro.wav` | 0:00 – 0:48 | VO utama sesuai tabel di atas. WAV 48 kHz. | ⬜ belum ada |
+| `assets/audio/sfx/riser-intro.wav` | 0:00 – 0:02.5 | Riser halus untuk intro brand | ⬜ belum ada |
+| `assets/audio/sfx/whoosh-scene-1.wav` | 0:05.8 | Whoosh transisi S1 → S2 | ⬜ belum ada |
+| `assets/audio/sfx/swoosh-light.wav` | 0:11.0 | Suara "switch + whoosh" untuk flip ke light mode | ⬜ belum ada |
+| `assets/audio/sfx/whoosh-cards.wav` | 0:17.2 | Whoosh saat kartu proyek masuk | ⬜ belum ada |
+| `assets/audio/sfx/whoosh-pages.wav` | 0:26.2 | Whoosh saat rail halaman masuk | ⬜ belum ada |
+| `assets/audio/sfx/switch-dark.wav` | 0:30.9 | Suara switch untuk flip balik ke dark mode | ⬜ belum ada |
+| `assets/audio/sfx/impact-url.wav` | 0:40.1 | Impact/boom pendek saat URL finale muncul | ⬜ belum ada |
+| `assets/audio/sfx/sparkle-end.wav` | 0:41.2 | Sparkle halus penutup | ⬜ belum ada |
+| `assets/audio/bgm/rezkym-theme.mp3` | 0:00 – 0:48 | Musik latar, volume ± 0,12 | ⬜ belum ada |
+
+Selama file di atas belum ada, composition **tidak merujuk audio apa pun** — MP4 hasil render masih bisu dan itu disengaja.
+
+Setelah kamu taruh file audionya, saya akan `ffprobe` durasinya, pasang `<audio>` dengan cue di atas, lalu push ulang untuk render final bersuara.
