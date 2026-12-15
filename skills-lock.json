@@ -28,6 +28,13 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "media-use": {
+      "commit": "b07954d2dac349ef13dd17a6084c40c128396a3d",
+      "computedHash": "6381fbc619748791807da6e4e5409d1bf7821fb60c0d26888c8563747988b764",
+      "skillPath": "skills/media-use/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
     "real-sound": {
       "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
       "computedHash": "0caed483c0c11a7b3dcc7e449d2856a1845a9ea13251f2708ff0e9c4397045fb",

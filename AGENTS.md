@@ -90,6 +90,7 @@ earshot doctor --fetch   # unduh model sekali (1.1 GB) di luar jam kerja
 - **Satu file di `compositions/` = satu video, dan wajib dokumen HTML penuh**: `<!DOCTYPE html>`, `<head>` dengan `<meta charset>`, lalu `<div id="root" data-composition-id="…" data-width="1920" data-height="1080" data-fps="60" data-duration="…">`. JANGAN dibungkus `<template>` dan JANGAN di-mount dari `index.html` — CI merender filenya langsung lewat `-c`.
 - GSAP wajib di-`<script src>` di dalam file itu sendiri (`https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js`), lalu daftarkan `window.__timelines["<data-composition-id>"]`. Tanpa script itu render gagal `missing_gsap_script`.
 - Pola aman untuk animasi: `gsap.fromTo(...)`, bukan `from`.
+- Skill `media-use` dipasang, tapi **hanya bagian aset visual** yang boleh dipakai (gambar, ikon, logo). Bagian audio-nya (musik, SFX, voiceover) **dilarang** — audio selalu dari user.
 
 ### Audio (manual oleh user)
 - VO, SFX, BGM **tidak dibuat oleh agen**. Agen hanya **merujuk** file yang sudah diunggah user.
