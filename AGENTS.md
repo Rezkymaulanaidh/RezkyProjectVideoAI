@@ -34,7 +34,8 @@ video-studio/
 ├── .agents/skills/        # hasil `npx skills add` (dibaca OpenCode); target selalu .agents/skills
 ├── package.json
 ├── opencode.json
-├── AGENTS.md              # file ini
+├── AGENTS.md              # file ini (aturan yang mengikat)
+├── PANDUAN.md             # langkah operasional dari nol sampai MP4 terunduh
 └── .github/workflows/render.yml
 ```
 
