@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "earshot": {
+      "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+      "computedHash": "4ce67786e15c6018bd50254c159494d6d70c6b051177fc4b4f9aadd5390872d7",
+      "skillPath": "skills/earshot/SKILL.md",
+      "source": "Leonxlnx/earshot",
+      "sourceType": "github"
+    },
+    "hyperframes": {
+      "commit": "b07954d2dac349ef13dd17a6084c40c128396a3d",
+      "computedHash": "e90be79d6626621139c1fc428299c93ef2c0a5165f73b9f506b9162c75363ee0",
+      "skillPath": "skills/hyperframes/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-cli": {
+      "commit": "b07954d2dac349ef13dd17a6084c40c128396a3d",
+      "computedHash": "1bcb8cc79faa9acdb11a5ebd22748d80638957bf475f4eba8a2843faae1fec3d",
+      "skillPath": "skills/hyperframes-cli/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "hyperframes-registry": {
+      "commit": "b07954d2dac349ef13dd17a6084c40c128396a3d",
+      "computedHash": "cfcf1f25e3591f334dc98e237daf135c89d68f06c1994a18a621fca5cee1c392",
+      "skillPath": "skills/hyperframes-registry/SKILL.md",
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "real-sound": {
+      "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+      "computedHash": "0caed483c0c11a7b3dcc7e449d2856a1845a9ea13251f2708ff0e9c4397045fb",
+      "skillPath": "skills/real-sound/SKILL.md",
+      "source": "Leonxlnx/earshot",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

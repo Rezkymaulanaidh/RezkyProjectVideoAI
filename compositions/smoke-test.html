@@ -1,67 +1,77 @@
-<!--
-  SMOKE TEST — 10 detik, tanpa audio.
-  Tujuannya hanya membuktikan pipeline (lint -> CI -> artifact MP4) hidup.
-  Hapus file ini (dan mount-nya di index.html) setelah render pertama hijau.
-
-  Aturan repo: audio TIDAK dibuat di sini. Kalau butuh suara, upload file ke
-  assets/audio/{vo,sfx,bgm}/ lalu rujuk lewat <audio class="clip" src="...">.
--->
-<template id="smoke-test-template">
-  <div data-composition-id="smoke-test" data-width="1920" data-height="1080">
-    <div class="stage">
-      <h1 class="title">video-studio</h1>
-      <p class="subtitle">1920×1080 · 60fps · 10s</p>
-      <p class="hint">Pipeline hidup. Hapus smoke test ini.</p>
-    </div>
-
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>smoke-test</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
     <style>
-      [data-composition-id="smoke-test"] {
-        width: 1920px;
-        height: 1080px;
-        background: #0b0d12;
-        color: #f5f7fa;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
       }
-
-      [data-composition-id="smoke-test"] .stage {
+      body {
+        background: #0b0d12;
+        font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+        color: #e8ecf4;
+      }
+      #root {
         position: absolute;
         inset: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 24px;
+        gap: 28px;
+        background: radial-gradient(circle at 50% 40%, #161b26 0%, #0b0d12 70%);
       }
-
-      [data-composition-id="smoke-test"] .title {
-        margin: 0;
-        font-size: 140px;
-        letter-spacing: -0.04em;
+      #title {
+        font-size: 96px;
         font-weight: 700;
+        letter-spacing: -2px;
       }
-
-      [data-composition-id="smoke-test"] .subtitle {
-        margin: 0;
-        font-size: 44px;
-        color: #8b93a7;
-        font-variant-numeric: tabular-nums;
+      #subtitle {
+        font-size: 34px;
+        color: #8b97ad;
+        letter-spacing: 1px;
       }
-
-      [data-composition-id="smoke-test"] .hint {
-        margin: 0;
-        font-size: 28px;
-        color: #4d5566;
+      #hint {
+        font-size: 24px;
+        color: #4d586e;
       }
     </style>
+  </head>
+  <body>
+    <!-- Satu file = satu video. Dirender CI lewat: -c compositions/smoke-test.html -->
+    <div
+      id="root"
+      data-composition-id="smoke-test"
+      data-start="0"
+      data-duration="10"
+      data-width="1920"
+      data-height="1080"
+      data-fps="60"
+    >
+      <h1 id="title" class="clip" data-start="0" data-duration="10" data-track-index="0">
+        video-studio
+      </h1>
+      <p id="subtitle" class="clip" data-start="0" data-duration="10" data-track-index="1">
+        1920×1080 · 60fps · 10s
+      </p>
+      <p id="hint" class="clip" data-start="0" data-duration="10" data-track-index="2">
+        hapus file ini kalau video pertama sudah ada
+      </p>
+    </div>
 
     <script>
       const tl = gsap.timeline({ paused: true });
-      tl.from(".title", { opacity: 0, y: 48, duration: 1, ease: "power3.out" }, 0)
-        .from(".subtitle", { opacity: 0, duration: 0.8 }, 0.6)
-        .from(".hint", { opacity: 0, duration: 0.8 }, 1.2);
 
-      window.__timelines = window.__timelines || {};
+      tl.fromTo("#title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0)
+        .fromTo("#subtitle", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.25)
+        .fromTo("#hint", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0.6)
+        .to({}, { duration: 7.5 });
+
       window.__timelines["smoke-test"] = tl;
     </script>
-  </div>
-</template>
+  </body>
+</html>
