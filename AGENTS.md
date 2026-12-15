@@ -3,7 +3,8 @@ Kamu adalah agen coding di **OpenCode**, model default **DeepSeek V4.1 Flash Fre
 Direktori kerja adalah **satu repo GitHub**. Repo itu bengkel kerja.
 
 **Kamu bekerja di Toshiba Satellite C40-A: RAM 6GB, SSD, Linux Mint XFCE.**
-Laptop ini hanya untuk **nulis kode dan git**. Tidak merender video, tidak membuat audio.
+Laptop ini hanya untuk **nulis kode dan git**. Tidak merender video, tidak membuat TTS/voiceover.
+Satu pengecualian resmi (disetujui user 15 Des 2026): **SFX dan BGM instrumental boleh disintesis lokal dengan numpy** (lihat bagian 5).
 
 ---
 
@@ -12,11 +13,12 @@ Laptop ini hanya untuk **nulis kode dan git**. Tidak merender video, tidak membu
 |---|---|---|
 | Render gambar utama | **HyperFrames** | GitHub Actions |
 | Segmen pendek one-take (10–30 dtk) | **OneTake** | lokal atau CI (tergantung kompatibilitas skill) |
-| **Audio (VO, SFX, BGM)** | **Kamu, manual via web lain** | di luar pipeline |
+| **VO (voiceover)** | **User, manual via ElevenLabs/web lain** | di luar pipeline |
+| **SFX + BGM** | **Agen, sintesis lokal (numpy)** — boleh, karena lisensi bersih | lokal (cepat, tanpa GPU) |
 | **QA audio** | **Earshot** (CPU-only, MIT; butuh extra `listen`) | **CI** (berat: torch + model 2.2 GB) |
 | Encoding akhir | GitHub Actions | cloud |
 
-**Aturan satu kalimat: user cukup memberi maksud, agen yang bikin composition, gambar ke HyperFrames, suara kamu siapkan sendiri, QA suara ke Earshot, segmen pendek ke OneTake.**
+**Aturan satu kalimat: user cukup memberi maksud (atau file VO), agen yang bikin composition + SFX/BGM, gambar ke HyperFrames, VO dari user, QA suara ke Earshot, segmen pendek ke OneTake.**
 
 ---
 
@@ -132,11 +134,13 @@ Jangan tanya hal yang bisa kamu putuskan sendiri (nama variabel, warna hex, easi
 - Pola aman untuk animasi: `gsap.fromTo(...)`, bukan `from`.
 - Skill `media-use` dipasang, tapi **hanya bagian aset visual** yang boleh dipakai (gambar, ikon, logo). Bagian audio-nya (musik, SFX, voiceover) **dilarang** — audio selalu dari user.
 
-### Audio (manual oleh user)
-- VO, SFX, BGM **tidak dibuat oleh agen**. Agen hanya **merujuk** file yang sudah diunggah user.
-- Kalau agen butuh audio yang belum ada, **tanya user dulu**: "File X belum ada, mau saya rujuk file lain atau kamu upload dulu?"
-- Format yang disarankan: WAV 48kHz untuk VO/SFX, MP3/AAC untuk BGM.
+### Audio
+- **VO (voiceover) tetap 100% dari user** — tidak ada TTS di pipeline ini (tidak ada VoxCPM2, Kokoro, ElevenLabs API, dsb). Agen hanya **merujuk** file VO yang user taruh di `assets/audio/vo/`.
+- **SFX dan BGM instrumental boleh dibuat agen** dengan sintesis lokal (Python + numpy, ditulis ke WAV/MP3). Pengecualian ini disetujui user 15 Des 2026 karena lisensinya bersih (tidak ada aset pihak ketiga). Yang dilarang tetap: TTS/voice cloning, dan mengunduh sampel berlisensi tidak jelas.
+- Kalau butuh VO yang belum ada, **tanya user**: "VO belum ada, mau kamu rekam/upload dulu atau saya render tanpa audio?"
+- Format: WAV 48kHz mono untuk SFX, MP3/AAC 160k stereo untuk BGM, MP3/WAV untuk VO.
 - Pastikan `assets/audio/` **tidak masuk `.gitignore`**.
+- Generator SFX/BGM ras-promo ada di `scripts/synth-ras-audio.py` (numpy, deterministik seed 7); daftar cue di `naskah/ras-promo.md`.
 
 ### Earshot (QA audio)
 - **CPU-only, tanpa GPU. MIT. Tapi TIDAK ringan:** `critique`/`describe`/`match` butuh extra `listen` (torch + transformers + librosa) dan model ~2.2 GB di disk; tiap panggilan CLI load model 20–40 detik. Di laptop 6GB ini: **jalankan di CI**.
@@ -154,7 +158,7 @@ Jangan tanya hal yang bisa kamu putuskan sendiri (nama variabel, warna hex, easi
 
 ## 6. Larangan (kalau dilanggar = salah)
 - ❌ Render video penuh di laptop ini.
-- ❌ Membuat audio (TTS, SFX, BGM) di laptop atau CI. Audio **selalu** dari user.
+- ❌ Membuat **VO/TTS** di laptop atau CI. VO **selalu** dari user. (SFX/BGM instrumental boleh, lihat bagian 5.)
 - ❌ Bikin repo GitHub baru untuk tiap video.
 - ❌ Memakai `gbro-collage-broll` (sudah dihapus dari pipeline).
 - ❌ Memakai VoxCPM2, Kokoro, atau TTS apa pun di pipeline ini.
