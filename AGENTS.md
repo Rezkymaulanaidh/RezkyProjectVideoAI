@@ -31,7 +31,7 @@ video-studio/
 │   ├── audio/bgm/         # musik latar, diunggah manual oleh user
 │   ├── images/
 │   └── fonts/
-├── .opencode/skills/      # SKILL.md untuk hyperframes, earshot, onetake
+├── .agents/skills/        # hasil `npx skills add` (dibaca OpenCode); target selalu .agents/skills
 ├── package.json
 ├── opencode.json
 ├── AGENTS.md              # file ini
@@ -44,7 +44,7 @@ video-studio/
 ```bash
 # Skill HyperFrames (di root proyek)
 npx skills add heygen-com/hyperframes
-# Di installer pilih OpenCode + Core Skills; hasilnya harus ada di .opencode/skills/hyperframes/SKILL.md
+# Di installer pilih OpenCode + Core Skills; hasilnya mendarat di .agents/skills/hyperframes/SKILL.md
 
 # Earshot (untuk QA audio): skill dan tools dipasang terpisah
 npx skills add Leonxlnx/earshot -a opencode
@@ -55,7 +55,7 @@ pip install "earshot[listen] @ git+https://github.com/Leonxlnx/earshot"
 earshot doctor --fetch   # unduh model sekali (1.1 GB) di luar jam kerja
 
 # OneTake (Claude Agent Skill)
-# Kalau .opencode/skills/onetake/SKILL.md terbaca, pakai langsung;
+# Kalau .agents/skills/onetake/SKILL.md terbaca, pakai langsung;
 # kalau tidak, jalankan segmen OneTake di Claude Code.
 ```
 
@@ -87,6 +87,9 @@ earshot doctor --fetch   # unduh model sekali (1.1 GB) di luar jam kerja
 - Tidak perlu 4K, tidak perlu simulasi 3D fisik berat; motion graphics Three.js boleh.
 - Audio dipasang lewat `<audio id="soundtrack">` (atau tag audio lain), HyperFrames yang mux.
 - **File audio yang dirujuk wajib sudah ada di repo sebelum push.** Jangan mengarang nama file.
+- **Satu file di `compositions/` = satu video, dan wajib dokumen HTML penuh**: `<!DOCTYPE html>`, `<head>` dengan `<meta charset>`, lalu `<div id="root" data-composition-id="…" data-width="1920" data-height="1080" data-fps="60" data-duration="…">`. JANGAN dibungkus `<template>` dan JANGAN di-mount dari `index.html` — CI merender filenya langsung lewat `-c`.
+- GSAP wajib di-`<script src>` di dalam file itu sendiri (`https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js`), lalu daftarkan `window.__timelines["<data-composition-id>"]`. Tanpa script itu render gagal `missing_gsap_script`.
+- Pola aman untuk animasi: `gsap.fromTo(...)`, bukan `from`.
 
 ### Audio (manual oleh user)
 - VO, SFX, BGM **tidak dibuat oleh agen**. Agen hanya **merujuk** file yang sudah diunggah user.
@@ -104,7 +107,7 @@ earshot doctor --fetch   # unduh model sekali (1.1 GB) di luar jam kerja
 ### OneTake
 - **Hanya untuk segmen one-take 10–30 detik** (launch film / concept short), **bukan untuk video 300 detik**.
 - Versi gratis berlisensi **PolyForm Noncommercial 1.0.0**; **proyek komersial/klien wajib OneTake Pro ($79 sekali bayar)**.
-- Kalau `.opencode/skills/onetake/SKILL.md` tidak tersedia, kerjakan segmen itu di Claude Code, lalu taruh hasilnya kembali ke repo.
+- Kalau `.agents/skills/onetake/SKILL.md` tidak tersedia, kerjakan segmen itu di Claude Code, lalu taruh hasilnya kembali ke repo.
 
 ---
 
