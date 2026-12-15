@@ -57,7 +57,12 @@ jobs:
           else
             base="${{ github.event.before }}"
             if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-              base="$(git rev-parse HEAD~1)"
+              if git rev-parse --verify -q HEAD~1 >/dev/null; then
+                base="$(git rev-parse HEAD~1)"
+              else
+                # Commit pertama di repo: bandingkan dengan tree kosong.
+                base="$(git hash-object -t tree /dev/null)"
+              fi
             fi
             changed="$(git diff --name-only "$base" HEAD)"
 
