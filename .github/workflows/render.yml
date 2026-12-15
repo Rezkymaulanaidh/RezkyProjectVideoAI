@@ -1,0 +1,136 @@
+name: render
+
+# Hanya composition yang BERUBAH yang dirender.
+# Laptop tidak merender apa pun — semua encoding di sini.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "compositions/**"
+      - "assets/**"
+      - "index.html"
+      - "hyperframes.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/render.yml"
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Path composition (mis. compositions/smoke-test.html). Kosong = semua."
+        required: false
+        default: ""
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HF_FPS: "60"
+  HF_QUALITY: "high"
+  HF_WORKERS: "1"
+
+jobs:
+  detect:
+    name: deteksi composition berubah
+    runs-on: ubuntu-latest
+    outputs:
+      compositions: ${{ steps.changed.outputs.compositions }}
+      empty: ${{ steps.changed.outputs.empty }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          list=""
+
+          if [ -n "${{ inputs.composition }}" ]; then
+            # Dipanggil manual dengan path tertentu.
+            list="${{ inputs.composition }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # Dipanggil manual tanpa path: render semua.
+            list="$(git ls-files 'compositions/*.html')"
+          else
+            base="${{ github.event.before }}"
+            if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+              base="$(git rev-parse HEAD~1)"
+            fi
+            changed="$(git diff --name-only "$base" HEAD)"
+
+            # Perubahan global (assets, hub, config) menyentuh semua composition.
+            if echo "$changed" | grep -qE '^(assets/|index\.html|hyperframes\.json|package(-lock)?\.json)'; then
+              list="$(git ls-files 'compositions/*.html')"
+            else
+              list="$(echo "$changed" | grep -E '^compositions/.*\.html$' || true)"
+            fi
+          fi
+
+          json="$(printf '%s\n' "$list" | sed '/^[[:space:]]*$/d' | jq -R . | jq -cs .)"
+          echo "compositions=$json" >> "$GITHUB_OUTPUT"
+          [ "$json" = "[]" ] && echo "empty=true" >> "$GITHUB_OUTPUT" || echo "empty=false" >> "$GITHUB_OUTPUT"
+          echo "Akan dirender: $json"
+
+  render:
+    name: render ${{ matrix.composition }}
+    needs: detect
+    if: needs.detect.outputs.empty == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        composition: ${{ fromJSON(needs.detect.outputs.compositions) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Pastikan ffmpeg ada
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Cache Chrome HyperFrames
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hyperframes
+          key: hf-chrome-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Siapkan Chrome
+        run: npx hyperframes browser ensure
+
+      - name: Lint
+        run: npx hyperframes lint --include-unmounted
+
+      - id: meta
+        name: Nama output
+        shell: bash
+        run: echo "name=$(basename '${{ matrix.composition }}' .html)" >> "$GITHUB_OUTPUT"
+
+      - name: Render
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          npx hyperframes render \
+            -c "${{ matrix.composition }}" \
+            --output "out/${{ steps.meta.outputs.name }}.mp4" \
+            --fps "$HF_FPS" \
+            --quality "$HF_QUALITY" \
+            --workers "$HF_WORKERS" \
+            --strict
+
+      - name: Unggah artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.name }}
+          path: out/${{ steps.meta.outputs.name }}.mp4
+          retention-days: 7
+          if-no-files-found: error

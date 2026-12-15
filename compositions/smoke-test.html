@@ -1,0 +1,67 @@
+<!--
+  SMOKE TEST — 10 detik, tanpa audio.
+  Tujuannya hanya membuktikan pipeline (lint -> CI -> artifact MP4) hidup.
+  Hapus file ini (dan mount-nya di index.html) setelah render pertama hijau.
+
+  Aturan repo: audio TIDAK dibuat di sini. Kalau butuh suara, upload file ke
+  assets/audio/{vo,sfx,bgm}/ lalu rujuk lewat <audio class="clip" src="...">.
+-->
+<template id="smoke-test-template">
+  <div data-composition-id="smoke-test" data-width="1920" data-height="1080">
+    <div class="stage">
+      <h1 class="title">video-studio</h1>
+      <p class="subtitle">1920×1080 · 60fps · 10s</p>
+      <p class="hint">Pipeline hidup. Hapus smoke test ini.</p>
+    </div>
+
+    <style>
+      [data-composition-id="smoke-test"] {
+        width: 1920px;
+        height: 1080px;
+        background: #0b0d12;
+        color: #f5f7fa;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      [data-composition-id="smoke-test"] .stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+      }
+
+      [data-composition-id="smoke-test"] .title {
+        margin: 0;
+        font-size: 140px;
+        letter-spacing: -0.04em;
+        font-weight: 700;
+      }
+
+      [data-composition-id="smoke-test"] .subtitle {
+        margin: 0;
+        font-size: 44px;
+        color: #8b93a7;
+        font-variant-numeric: tabular-nums;
+      }
+
+      [data-composition-id="smoke-test"] .hint {
+        margin: 0;
+        font-size: 28px;
+        color: #4d5566;
+      }
+    </style>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.from(".title", { opacity: 0, y: 48, duration: 1, ease: "power3.out" }, 0)
+        .from(".subtitle", { opacity: 0, duration: 0.8 }, 0.6)
+        .from(".hint", { opacity: 0, duration: 0.8 }, 1.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["smoke-test"] = tl;
+    </script>
+  </div>
+</template>

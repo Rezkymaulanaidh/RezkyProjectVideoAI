@@ -1,0 +1,8 @@
+node_modules/
+.hyperframes/
+renders/
+out/
+*.log
+
+# JANGAN mengabaikan assets/audio/ — audio adalah input user dan wajib di-commit.
+# JANGAN mengabaikan compositions/ — setiap video hidup di sana.

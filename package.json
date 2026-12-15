@@ -1,0 +1,19 @@
+{
+  "name": "video-studio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Video studio: komposisi HTML HyperFrames, render di GitHub Actions.",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "lint": "hyperframes lint --include-unmounted",
+    "check": "hyperframes check",
+    "preview": "hyperframes preview",
+    "render": "hyperframes render --fps 60 --quality high --workers 1 --strict"
+  },
+  "devDependencies": {
+    "hyperframes": "0.10.45"
+  }
+}

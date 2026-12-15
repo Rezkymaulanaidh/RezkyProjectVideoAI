@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>video-studio</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  </head>
+  <body>
+    <!--
+      HUB komposisi.
+      Satu video = satu file di compositions/. Setiap file di compositions/ WAJIB
+      dipasang (mount) di sini lewat data-composition-src, karena:
+        1. `hyperframes lint` hanya memeriksa index.html + file yang di-mount;
+        2. `hyperframes render -c compositions/<nama>.html` memakai mount ini
+           (termasuk library script di atas).
+      Tambah video baru = tambah satu blok <div data-composition-src="...">
+      dengan data-start/data-duration sesuai panjang filmnya.
+    -->
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-width="1920"
+      data-height="1080"
+      data-fps="60"
+      data-duration="10"
+    >
+      <div
+        id="el-smoke-test"
+        data-composition-id="smoke-test"
+        data-composition-src="compositions/smoke-test.html"
+        data-start="0"
+        data-duration="10"
+        data-playback-start="0"
+        data-track-index="0"
+      ></div>
+    </div>
+
+    <script>
+      // Root tidak punya animasi: timeline kosong, hanya untuk memenuhi kontrak lint.
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
