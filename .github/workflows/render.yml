@@ -25,6 +25,9 @@ concurrency:
   group: render-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 env:
   HF_FPS: "60"
   HF_QUALITY: "high"
@@ -73,6 +76,12 @@ jobs:
               list="$(echo "$changed" | grep -E '^compositions/.*\.html$' || true)"
             fi
           fi
+
+          # Hanya file yang masih ada di HEAD (composition yang sudah diarsipkan
+          # ke history/ tidak boleh ikut dirender).
+          list="$(printf '%s\n' "$list" | sed '/^[[:space:]]*$/d' | while IFS= read -r f; do
+            git cat-file -e "HEAD:$f" 2>/dev/null && echo "$f"
+          done)"
 
           json="$(printf '%s\n' "$list" | sed '/^[[:space:]]*$/d' | jq -R . | jq -cs .)"
           echo "compositions=$json" >> "$GITHUB_OUTPUT"
@@ -139,3 +148,48 @@ jobs:
           path: out/${{ steps.meta.outputs.name }}.mp4
           retention-days: 7
           if-no-files-found: error
+
+  archive:
+    name: arsipkan composition ter-render
+    needs: [detect, render]
+    if: needs.detect.outputs.empty == 'false' && needs.render.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pindahkan composition ke history/
+        env:
+          LIST: ${{ needs.detect.outputs.compositions }}
+          BRANCH: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p history
+
+          moved=0
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            [ -f "$f" ] || continue
+            base="$(basename "$f")"
+            dest="history/$base"
+            if [ -e "$dest" ]; then
+              dest="history/${base%.html}-$(date -u +%Y%m%d-%H%M%S).html"
+            fi
+            git mv "$f" "$dest"
+            moved=$((moved + 1))
+            echo "$f -> $dest"
+          done < <(printf '%s' "$LIST" | jq -r '.[]')
+
+          if [ "$moved" -eq 0 ]; then
+            echo "Tidak ada composition untuk diarsipkan."
+            exit 0
+          fi
+
+          git commit -m "chore(history): arsipkan composition ter-render [skip ci]"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
+

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>rezkym-intro-v2 — One page, two worlds</title>
+<meta name="viewport" content="width=1920, initial-scale=1" />
+<link rel="stylesheet" href="assets/runtime/motionmaxxing/fonts.css" />
+<style>
+  :root { --font: "Inter", system-ui, sans-serif; --accent: #8331ad; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #main { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+    background: #0a0a0d; font-family: var(--font); color: #f0f0f2; -webkit-font-smoothing: antialiased; }
+
+  /* ---------- world: dark studio with violet glow ---------- */
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  .studio { position: absolute; inset: 0; background:
+      radial-gradient(1200px 760px at 76% 14%, rgba(131,49,173,.26), rgba(131,49,173,0) 64%),
+      radial-gradient(900px 620px at 16% 92%, rgba(131,49,173,.14), rgba(131,49,173,0) 62%),
+      linear-gradient(180deg, #0c0b10 0%, #0a0a0d 55%, #070709 100%); }
+  .studio::after { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(1400px 900px at 50% 46%, rgba(255,255,255,.035), rgba(0,0,0,0) 70%); }
+  .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
+  #spill { position: absolute; left: 50%; top: 50%; width: 2100px; height: 1300px; margin-left: -1050px; margin-top: -650px;
+    background: radial-gradient(closest-side, rgba(242,236,250,.55), rgba(170,110,220,.22) 42%, rgba(131,49,173,0) 72%); opacity: 0; }
+
+  /* ---------- theme scopes ---------- */
+  .dark {
+    --pg: #141414; --rim: rgba(255,255,255,.08); --ink: #fafafa; --ink-soft: #b1b1b5; --ink-mute: #9a9aa0;
+    --card: #1c1c1e; --card-rim: #2b2b2f; --btn-bg: #fafafa; --btn-ink: #141416;
+    --ghost-rim: #3a3a3e; --ghost-ink: #ededf0; --nav-bg: #1d1d1d; --nav-rim: #313134;
+    --nav-ink: #c9c9cd; --nav-active: #fafafa; --glow: rgba(131,49,173,.42); --glow2: rgba(131,49,173,.16);
+  }
+  .light {
+    --pg: #f3f3f4; --rim: rgba(20,20,30,.10); --ink: #151517; --ink-soft: #55555d; --ink-mute: #77777e;
+    --card: #fbfbfc; --card-rim: #e4e4e8; --btn-bg: #1a1a1c; --btn-ink: #fafafa;
+    --ghost-rim: #d2d2d8; --ghost-ink: #1a1a1c; --nav-bg: #fdfdfd; --nav-rim: #dedee3;
+    --nav-ink: #6f6f76; --nav-active: #151517; --glow: rgba(131,49,173,.20); --glow2: rgba(131,49,173,.07);
+  }
+
+  /* ---------- scene 1: the page slab (dark face -> flip -> light face) ---------- */
+  #s1 { perspective: 2600px; perspective-origin: 50% 48%; }
+  #cam1 { transform-style: preserve-3d; }
+  #slab { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-style: preserve-3d; }
+  .face { position: absolute; inset: 0; border-radius: 44px; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--pg);
+    box-shadow: 0 50px 130px rgba(0,0,0,.62), 0 0 0 1.5px var(--rim); }
+  .face.back { transform: rotateY(180deg); }
+
+  /* ---------- nav pill ---------- */
+  .nav { position: absolute; left: 360px; top: 24px; width: 1200px; height: 84px; border-radius: 42px;
+    display: flex; align-items: center; padding: 0 36px 0 44px; background: var(--nav-bg);
+    border: 1.5px solid var(--nav-rim); box-shadow: 0 18px 44px rgba(0,0,0,.22); z-index: 6; }
+  .brand { font-size: 30px; font-weight: 680; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+  .brand .m { color: var(--nav-ink); font-weight: 560; }
+  .navlinks { display: flex; align-items: center; gap: 30px; margin-left: 44px; }
+  .nv { font-size: 26px; font-weight: 500; color: var(--nav-ink); white-space: nowrap;
+    display: flex; align-items: center; gap: 10px; }
+  .nv.active { color: var(--nav-active); font-weight: 560; }
+  .ndot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+  .navright { margin-left: auto; display: flex; align-items: center; gap: 26px; }
+  .toggle { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; color: var(--nav-active); }
+  .toggle svg { width: 28px; height: 28px; }
+
+  /* ---------- hero (both themes) ---------- */
+  .hero { position: absolute; left: 200px; top: 190px; width: 1520px; height: 720px; border-radius: 44px;
+    background: var(--card); border: 1.5px solid var(--card-rim); overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.22); }
+  .hero-glow { position: absolute; right: -180px; top: -200px; width: 1150px; height: 880px; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow), var(--glow2) 48%, rgba(131,49,173,0) 74%); }
+  .hero-title { position: absolute; left: 110px; top: 96px; white-space: nowrap; font-size: 172px; line-height: 1;
+    font-weight: 600; letter-spacing: -.04em; color: var(--ink); z-index: 2; }
+  .hw { display: inline-block; }
+  .hw-grey { color: var(--ink-mute); font-weight: 560; }
+  .hd { display: inline-block; color: var(--accent); }
+  .hero-sub { position: absolute; left: 116px; top: 310px; font-size: 38px; line-height: 1.44;
+    font-weight: 450; letter-spacing: -.006em; color: var(--ink-soft); z-index: 2; white-space: nowrap; }
+  .hero-role { position: absolute; left: 116px; top: 442px; font-size: 28px; line-height: 1.3;
+    font-weight: 450; color: var(--ink-mute); z-index: 2; white-space: nowrap; }
+  .hero-btns { position: absolute; left: 116px; top: 516px; display: flex; gap: 18px; z-index: 2; }
+  .btn { height: 76px; padding: 0 38px; border-radius: 20px; font-size: 28px; font-weight: 560;
+    display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; letter-spacing: -.01em; }
+  .btn-primary { background: var(--btn-bg); color: var(--btn-ink); }
+  .btn-ghost { border: 1.5px solid var(--ghost-rim); color: var(--ghost-ink); background: transparent; }
+
+  /* ---------- light face: selected work (inner page scroll) ---------- */
+  #light-scroll { position: absolute; left: 0; top: 0; width: 1920px; height: 2660px; }
+  .work-head { position: absolute; left: 200px; top: 960px; width: 1520px; height: 64px;
+    display: flex; align-items: flex-end; justify-content: space-between; }
+  .work-title { font-size: 68px; line-height: 64px; font-weight: 580; letter-spacing: -.03em; color: #151517; }
+  .work-all { font-size: 27px; font-weight: 500; color: #6d6d75; line-height: 44px; }
+  .work-all .arr { margin-left: 8px; }
+  .card { position: absolute; width: 746px; height: 486px; border-radius: 30px; background: var(--card);
+    border: 1.5px solid var(--card-rim); box-shadow: 0 24px 60px rgba(25,15,40,.09); overflow: hidden;
+    padding: 34px 44px 28px; display: flex; flex-direction: column; }
+  .card-glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  .card-glow.a { right: -140px; top: -160px; width: 520px; height: 420px;
+    background: radial-gradient(closest-side, rgba(131,49,173,.13), rgba(131,49,173,0) 72%); }
+  .card-glow.b { left: -120px; bottom: -180px; width: 560px; height: 420px;
+    background: radial-gradient(closest-side, rgba(131,49,173,.18), rgba(131,49,173,0) 72%); }
+  .card-tags { display: flex; gap: 26px; font-size: 22px; font-weight: 470; color: #8b8b93;
+    line-height: 30px; position: relative; z-index: 2; }
+  .card-title { font-size: 58px; line-height: 62px; font-weight: 590; letter-spacing: -.028em;
+    color: var(--ink); margin-top: 20px; position: relative; z-index: 2; }
+  .card-desc { font-size: 27px; line-height: 1.36; font-weight: 445; color: #55555d;
+    margin-top: 10px; position: relative; z-index: 2; }
+  .card-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+    position: relative; z-index: 2; }
+  .card-link { font-size: 27px; font-weight: 460; color: #6c6c74; letter-spacing: -.005em; display: inline-block; }
+  .card-arrow { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #d9d9e0;
+    display: flex; align-items: center; justify-content: center; color: #17171a; flex: 0 0 auto; }
+  .card-arrow svg { width: 22px; height: 22px; }
+  .card-arrow.on { background: #fafafa; border-color: #fafafa; }
+
+  /* ---------- cursor ---------- */
+  .cursor { position: absolute; left: 0; top: 0; width: 34px; height: 44px; }
+  .cursor svg { display: block; overflow: visible; }
+
+  /* ---------- scene 2: GitHub profile (rebuilt from screenshot, real data) ---------- */
+  #gh-slab { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border-radius: 44px;
+    overflow: hidden; background: #0d1117; border: 1.5px solid #30363d;
+    box-shadow: 0 50px 130px rgba(0,0,0,.66); color: #f0f6fc; }
+  .gh-tabs { position: absolute; left: 96px; top: 36px; height: 62px; display: flex; align-items: center; gap: 42px; }
+  .gh-tab { display: flex; align-items: center; gap: 10px; height: 62px; font-size: 29px; font-weight: 520;
+    color: #8b949e; white-space: nowrap; position: relative; }
+  .gh-tab.on { color: #f0f6fc; font-weight: 620; }
+  .gh-tab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 4px;
+    border-radius: 2px; background: #fd8c73; }
+  .gh-tab svg { width: 24px; height: 24px; }
+  .gh-rule { position: absolute; left: -96px; top: 61px; width: 1920px; height: 1.5px; background: #21262d; }
+  .gh-pill { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 11px;
+    border-radius: 15px; background: #30363d; color: #e6edf3; font-size: 21px; font-weight: 600; margin-left: 2px; }
+  .gh-left { position: absolute; left: 96px; top: 150px; width: 400px; }
+  .gh-avatar { width: 224px; height: 224px; border-radius: 50%; object-fit: cover; display: block;
+    border: 2px solid #30363d; box-shadow: 0 0 0 5px rgba(255,255,255,.03); }
+  .gh-name { font-size: 44px; line-height: 52px; font-weight: 640; color: #f0f6fc;
+    margin-top: 18px; letter-spacing: -.02em; }
+  .gh-handle { font-size: 27px; line-height: 34px; color: #8b949e; margin-top: 2px; font-weight: 460; }
+  .gh-meta { font-size: 26px; line-height: 33px; color: #8b949e; margin-top: 10px; font-weight: 450; }
+  .gh-link { font-size: 27px; line-height: 33px; color: #58a6ff; margin-top: 10px; font-weight: 500; }
+  .gh-h2 { position: absolute; left: 540px; top: 132px; font-size: 34px; line-height: 42px;
+    font-weight: 620; color: #f0f6fc; letter-spacing: -.01em; }
+  .gh-card { position: absolute; width: 600px; height: 206px; border-radius: 18px; background: #161b22;
+    border: 1.5px solid #30363d; padding: 20px 24px; display: flex; flex-direction: column; overflow: hidden; }
+  .gh-repo-head { display: flex; align-items: center; gap: 10px; height: 36px; flex: 0 0 auto; }
+  .gh-repo-head svg { width: 24px; height: 24px; color: #8b949e; flex: 0 0 auto; }
+  .gh-repo { font-size: 31px; line-height: 36px; font-weight: 620; color: #58a6ff; letter-spacing: -.01em; white-space: nowrap; }
+  .gh-card .gh-pill { margin-left: 4px; padding: 0 11px; height: 27px; font-size: 18px; font-weight: 500;
+    background: transparent; border: 1.5px solid #30363d; color: #8b949e; }
+  .gh-desc { font-size: 30px; line-height: 1.34; font-weight: 445; color: #8b949e; margin-top: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .gh-cardfoot { margin-top: auto; display: flex; align-items: center; gap: 22px; font-size: 22px;
+    line-height: 28px; font-weight: 450; color: #8b949e; }
+  .gh-lang { display: inline-flex; align-items: center; }
+  .gh-lang i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-right: 7px; }
+  .gh-star { display: inline-flex; align-items: center; gap: 6px; }
+  .gh-star svg { width: 21px; height: 21px; }
+  .gh-contrib-head { position: absolute; left: 540px; top: 676px; font-size: 44px; line-height: 54px;
+    font-weight: 620; letter-spacing: -.02em; color: #f0f6fc; white-space: nowrap; }
+  #contrib-count { display: inline-block; min-width: 1.9ch; text-align: right; }
+  .gh-legend { position: absolute; left: 1054px; top: 916px; width: 440px; height: 28px; display: flex;
+    align-items: center; justify-content: flex-end; gap: 5px; font-size: 20px; font-weight: 450; color: #8b949e; }
+  .gh-legend i { width: 18px; height: 18px; border-radius: 4px; display: inline-block; }
+  .gh-legend .lg-l { margin-right: 8px; } .gh-legend .lg-r { margin-left: 8px; }
+  .gh-mon { position: absolute; top: 742px; font-size: 21px; line-height: 28px; color: #8b949e; font-weight: 450; }
+  .gh-cell { position: absolute; width: 14px; height: 14px; border-radius: 3.5px; background: #151b23; }
+  .gh-cell[data-v="4"] { box-shadow: 0 0 12px rgba(86,211,100,.35); }
+  .gh-act-title { position: absolute; left: 540px; top: 968px; font-size: 28px; line-height: 32px;
+    font-weight: 620; color: #f0f6fc; }
+  .gh-act-line { position: absolute; left: 540px; top: 1004px; font-size: 26px; line-height: 34px;
+    font-weight: 450; color: #8b949e; white-space: nowrap; }
+  .gh-act-line b { color: #f0f6fc; font-weight: 620; font-variant-numeric: tabular-nums; }
+
+  /* ---------- scene 3: contact (light theme) ---------- */
+  #ct-slab { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border-radius: 44px;
+    overflow: hidden; background: var(--pg); box-shadow: 0 50px 130px rgba(0,0,0,.62), 0 0 0 1.5px var(--rim); }
+  .ct-head { position: absolute; left: 198px; top: 96px; font-size: 132px; line-height: 1.04;
+    font-weight: 590; letter-spacing: -.038em; color: #151517; white-space: nowrap; }
+  .ct-dot { display: inline-block; color: var(--accent); }
+  .ct-para { position: absolute; left: 202px; top: 248px; width: 900px; font-size: 34px; line-height: 1.48;
+    font-weight: 450; color: #55555d; letter-spacing: -.006em; }
+  .ct-card { position: absolute; top: 452px; border-radius: 32px;
+    background: #ffffff; border: 1.5px solid #e2e2e7; box-shadow: 0 24px 60px rgba(25,15,40,.08); overflow: hidden; }
+  .ct-left { left: 200px; width: 620px; height: 412px; }
+  .ct-right { left: 846px; width: 872px; height: 556px; }
+  .ct-glow { position: absolute; left: -140px; bottom: -200px; width: 520px; height: 440px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(131,49,173,.14), rgba(131,49,173,0) 72%); }
+  .ct-h { position: absolute; left: 36px; top: 24px; font-size: 34px; line-height: 42px; font-weight: 600;
+    letter-spacing: -.02em; color: #18181b; z-index: 2; }
+  .ct-rows { position: absolute; left: 32px; right: 26px; top: 82px; z-index: 2; }
+  .ct-row { height: 62px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 8px; border-radius: 14px; }
+  .ct-label { font-size: 19px; line-height: 23px; font-weight: 460; color: #8a8a92; }
+  .ct-val { font-size: 31px; line-height: 35px; font-weight: 520; color: #1b1b1f; letter-spacing: -.01em; margin-top: 1px; }
+  .ct-arr { width: 24px; height: 24px; color: #97979e; flex: 0 0 auto; }
+  .ct-fl { position: absolute; font-size: 21px; line-height: 26px; font-weight: 550; color: #2c2c31; }
+  .ct-fl .req { color: #a1a1a9; font-weight: 450; }
+  .ct-input { position: absolute; height: 46px; border-radius: 12px; background: #fafafa; border: 1.5px solid #e4e4e9; }
+  .ct-hint { position: absolute; left: 38px; top: 456px; font-size: 20px; line-height: 26px;
+    font-weight: 450; color: #95959c; }
+  .ct-btn { position: absolute; left: 36px; top: 488px; height: 50px; padding: 0 26px; border-radius: 16px;
+    background: #1a1a1c; color: #fafafa; font-size: 22px; font-weight: 550; display: inline-flex;
+    align-items: center; justify-content: center; letter-spacing: -.01em; }
+</style>
+</head>
+<body>
+<div id="main" data-fps="60" data-composition-id="main" data-width="1920" data-height="1080" data-duration="30">
+
+  <!-- ================= SCENE 1 : the page, two faces ================= -->
+  <section id="s1" class="scene">
+    <div class="studio"></div>
+    <div id="spill"></div>
+    <div id="cam1" class="cam">
+      <div id="slab">
+
+        <!-- ---------- DARK FACE (hero) ---------- -->
+        <div id="face-dark" class="face front dark" data-ui="captured">
+          <div id="nav-dark" class="nav">
+            <div class="brand">Rezky<span class="m">.M</span></div>
+            <div class="navlinks">
+              <div class="nv active"><span class="ndot"></span>Home</div>
+              <div class="nv">About</div>
+              <div class="nv">Projects</div>
+              <div class="nv">Blog</div>
+              <div class="nv">Product</div>
+              <div class="nv">Contact</div>
+            </div>
+            <div class="navright">
+              <div class="nv">Login</div>
+              <div id="toggle-dark" class="toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="4.2"/>
+                  <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="hero">
+            <div id="hero-glow-dark" class="hero-glow"></div>
+            <div class="hero-title">
+              <span id="w1" class="hw">Rezky</span> <span id="w2" class="hw hw-grey">Maulana</span><span id="w3" class="hd">.</span>
+            </div>
+            <div id="sub-dark" class="hero-sub">17-year-old student building real systems through<br>vibecoding and AI-assisted workflows.</div>
+            <div id="role-dark" class="hero-role">Product &amp; Systems Architect (AI-Assisted Development)</div>
+            <div class="hero-btns">
+              <div id="btn-see-dark" class="btn btn-primary">See projects</div>
+              <div id="btn-touch-dark" class="btn btn-ghost">Get in touch</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- LIGHT FACE (hero + selected work) ---------- -->
+        <div id="face-light" class="face back light" data-ui="captured">
+          <div id="light-scroll">
+            <div class="nav">
+              <div class="brand">Rezky<span class="m">.M</span></div>
+              <div class="navlinks">
+                <div class="nv active"><span class="ndot"></span>Home</div>
+                <div class="nv">About</div>
+                <div class="nv">Projects</div>
+                <div class="nv">Blog</div>
+                <div class="nv">Product</div>
+                <div class="nv">Contact</div>
+              </div>
+              <div class="navright">
+                <div class="nv">Login</div>
+                <div class="toggle">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.4 8.4 0 1 0 10.4 10.4z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="hero">
+              <div class="hero-glow"></div>
+              <div class="hero-title">
+                <span class="hw">Rezky</span> <span class="hw hw-grey">Maulana</span><span class="hd">.</span>
+              </div>
+              <div class="hero-sub">17-year-old student building real systems through<br>vibecoding and AI-assisted workflows.</div>
+              <div class="hero-role">Product &amp; Systems Architect (AI-Assisted Development)</div>
+              <div class="hero-btns">
+                <div id="btn-see-light" class="btn btn-primary">See projects</div>
+                <div class="btn btn-ghost">Get in touch</div>
+              </div>
+            </div>
+
+            <div class="work-head">
+              <div class="work-title">Selected work</div>
+              <div class="work-all">All projects <span class="arr">→</span></div>
+            </div>
+
+            <div id="card-aegis" class="card" style="left:200px;top:1050px">
+              <div class="card-glow a"></div>
+              <div class="card-tags"><span>Python</span><span>Cybersecurity</span><span>Vibecode</span></div>
+              <div class="card-title">AEGIS</div>
+              <div class="card-desc">AEGIS — offline terminal encryption, signing and key management engine in a single Python file. Honest hobby project, not audited.</div>
+              <div class="card-foot">
+                <span class="card-link">github.com/Rezkymaulanaidh</span>
+                <span class="card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg></span>
+              </div>
+            </div>
+
+            <div id="card-sman" class="card" style="left:974px;top:1050px">
+              <div class="card-glow b"></div>
+              <div class="card-tags"><span>School</span><span>SoloDev</span><span>Vibecode</span></div>
+              <div class="card-title">SMAN2BT</div>
+              <div class="card-desc">Portal informasi sekolah &amp; OSIS (proyek pribadi siswa, bukan situs resmi) — studi kasus rekayasa perangkat lunak di shared hosting gratis. Kode sumber bersifat privat.</div>
+              <div class="card-foot">
+                <span class="card-link">github.com/Rezkymaulanaidh</span>
+                <span class="card-arrow on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg></span>
+              </div>
+            </div>
+
+            <div id="card-ras" class="card" style="left:200px;top:1560px">
+              <div class="card-glow a"></div>
+              <div class="card-tags"><span>agent skill</span><span>ai</span><span>llm</span><span>harness</span></div>
+              <div class="card-title">RAS</div>
+              <div class="card-desc">Quality gate for AI agent deliverables: papers, slides, spreadsheets, code, and analyses. Four tiers, source-tier verification, a weighted 100-point rubric, 10 hard fails, and 35 eval cases. Works with Claude Code, OpenCode, Codex, and Cursor.</div>
+              <div class="card-foot">
+                <span class="card-link">github.com/Rezkymaulanaidh/rezky-agent-skill</span>
+                <span class="card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg></span>
+              </div>
+            </div>
+
+            <div id="card-starprint" class="card" style="left:974px;top:1560px">
+              <div class="card-glow a"></div>
+              <div class="card-tags"><span>IT</span></div>
+              <div class="card-title">Starprint</div>
+              <div class="card-desc">Semi-automated, policy-safe YouTube pipeline for personality psychology (MBTI, cognitive functions, folklore).</div>
+              <div class="card-foot">
+                <span class="card-link">github.com/Rezkymaulanaidh/Starprint</span>
+                <span class="card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg></span>
+              </div>
+            </div>
+
+            <div id="card-kupu" class="card" style="left:200px;top:2070px">
+              <div class="card-glow b"></div>
+              <div class="card-tags"><span>OS</span><span>Linux</span></div>
+              <div class="card-title">KupuOS</div>
+              <div class="card-desc">Sistem operasi eksperimental untuk laptop lama: Debian 13 + IceWM retro + asisten AI Rust</div>
+              <div class="card-foot">
+                <span class="card-link">github.com/Rezkymaulanaidh/KupuOS</span>
+                <span class="card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /slab -->
+
+      <!-- cursor 1 (inside camera: slab coordinates) -->
+      <div id="cursor1" class="cursor">
+        <svg width="34" height="44" viewBox="0 0 34 44"><path d="M0 0 L0 33 L8.5 25 L14.5 39 L20.5 36.5 L14.5 22.5 L26 22 Z" fill="#ffffff" stroke="#151517" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 2 : GitHub proof ================= -->
+  <section id="s2" class="scene">
+    <div class="studio"></div>
+    <div id="cam2" class="cam">
+      <div id="gh-slab" data-ui="captured">
+        <div id="gh-tabs" class="gh-tabs">
+          <div class="gh-tab on">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11a2.5 2.5 0 0 1 2.5 2.5V21H7a2.5 2.5 0 0 1-2.5-2.5V3z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15h11"/></svg>
+            Overview
+          </div>
+          <div class="gh-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11a2.5 2.5 0 0 1 2.5 2.5V21H7a2.5 2.5 0 0 1-2.5-2.5V3z"/><path d="M9 7.5h6M9 11.5h6"/></svg>
+            Repositories <span class="gh-pill">5</span>
+          </div>
+          <div class="gh-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M9 9.5V20"/></svg>
+            Projects
+          </div>
+          <div class="gh-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></svg>
+            Packages
+          </div>
+          <div class="gh-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3l1.1-6.3L2.8 9.5l6.4-.9z"/></svg>
+            Stars <span class="gh-pill">10</span>
+          </div>
+          <div class="gh-rule"></div>
+        </div>
+
+        <div id="gh-left" class="gh-left">
+          <img class="gh-avatar" src="assets/images/gh/avatar.png" alt="RezkyFLura avatar" />
+          <div class="gh-name">RezkyFLura</div>
+          <div class="gh-handle">Rezkymaulanaidh · he/him</div>
+          <div class="gh-meta">3 followers · 1 following</div>
+          <div class="gh-link">rezkym.page.gd</div>
+          <div class="gh-meta">Joined 3 weeks ago</div>
+        </div>
+
+        <div id="gh-pinhead" class="gh-h2">Pinned</div>
+
+        <div id="pin-1" class="gh-card" style="left:540px;top:192px">
+          <div class="gh-repo-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11a2.5 2.5 0 0 1 2.5 2.5V21H7a2.5 2.5 0 0 1-2.5-2.5V3z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15h11"/></svg>
+            <span class="gh-repo">rezky-agent-skill</span><span class="gh-pill">Public</span>
+          </div>
+          <div class="gh-desc">Quality gate for AI agent deliverables: papers, slides, spreadsheets, code, and analyses. Four tiers, source-tier verification, a weighted 100-point rubric, 10 hard fails, and 35 eval cases. Works ...</div>
+          <div class="gh-cardfoot">
+            <span class="gh-lang"><i style="background:#3572A5"></i>Python</span>
+            <span class="gh-star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3l1.1-6.3L2.8 9.5l6.4-.9z"/></svg>4</span>
+          </div>
+        </div>
+
+        <div id="pin-2" class="gh-card" style="left:1160px;top:192px">
+          <div class="gh-repo-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11a2.5 2.5 0 0 1 2.5 2.5V21H7a2.5 2.5 0 0 1-2.5-2.5V3z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15h11"/></svg>
+            <span class="gh-repo">AEGIS</span><span class="gh-pill">Public</span>
+          </div>
+          <div class="gh-desc">AEGIS — offline terminal encryption, signing and key management engine in a single Python file. Honest hobby project, not audited.</div>
+          <div class="gh-cardfoot">
+            <span class="gh-lang"><i style="background:#3572A5"></i>Python</span>
+            <span class="gh-star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3l1.1-6.3L2.8 9.5l6.4-.9z"/></svg>2</span>
+          </div>
+        </div>
+
+        <div id="pin-3" class="gh-card" style="left:540px;top:422px">
+          <div class="gh-repo-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11a2.5 2.5 0 0 1 2.5 2.5V21H7a2.5 2.5 0 0 1-2.5-2.5V3z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15h11"/></svg>
+            <span class="gh-repo">sman2bt</span><span class="gh-pill">Public</span>
+          </div>
+          <div class="gh-desc">Portal informasi sekolah &amp; OSIS (proyek pribadi siswa, bukan situs resmi) — studi kasus rekayasa perangkat lunak di shared hosting gratis. Kode sumber bersifat privat.</div>
+          <div class="gh-cardfoot">
+            <span class="gh-star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3l1.1-6.3L2.8 9.5l6.4-.9z"/></svg>2</span>
+          </div>
+        </div>
+
+        <div id="pin-4" class="gh-card" style="left:1160px;top:422px">
+          <div class="gh-repo-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11a2.5 2.5 0 0 1 2.5 2.5V21H7a2.5 2.5 0 0 1-2.5-2.5V3z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15h11"/></svg>
+            <span class="gh-repo">KupuOS</span><span class="gh-pill">Public</span>
+          </div>
+          <div class="gh-desc">Sistem operasi eksperimental untuk laptop lama: Debian 13 + IceWM retro + asisten AI Rust</div>
+          <div class="gh-cardfoot">
+            <span class="gh-lang"><i style="background:#dea584"></i>Rust</span>
+            <span class="gh-star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3l1.1-6.3L2.8 9.5l6.4-.9z"/></svg>2</span>
+          </div>
+        </div>
+
+        <div id="gh-contrib-head" class="gh-contrib-head"><span id="contrib-count">81</span> contributions in the last year</div>
+        <div class="gh-legend">
+          <span class="lg-l">Less</span>
+          <i style="background:#151b23"></i><i style="background:#033a16"></i><i style="background:#196c2e"></i><i style="background:#2ea043"></i><i style="background:#56d364"></i>
+          <span class="lg-r">More</span>
+        </div>
+        <div id="gh-mons"></div>
+        <div id="gh-grid"></div>
+        <div class="gh-act-title">Contribution activity</div>
+        <div class="gh-act-line">Created <b id="c-commits">47</b> commits in <b id="c-repos">5</b> repositories</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 3 : contact (light page) ================= -->
+  <section id="s3" class="scene">
+    <div class="studio"></div>
+    <div id="cam3" class="cam">
+      <div id="ct-slab" class="light" data-ui="captured">
+        <div class="nav">
+          <div class="brand">Rezky<span class="m">.M</span></div>
+          <div class="navlinks">
+            <div class="nv">Home</div>
+            <div class="nv">About</div>
+            <div class="nv">Projects</div>
+            <div class="nv">Blog</div>
+            <div class="nv">Product</div>
+            <div class="nv active"><span class="ndot"></span>Contact</div>
+          </div>
+          <div class="navright">
+            <div class="nv">Login</div>
+            <div class="toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.4 8.4 0 1 0 10.4 10.4z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-head">Get in Touch<span id="cta-dot" class="ct-dot">.</span></div>
+        <div class="ct-para">Questions, ideas, or a conversation about systems and the web — my inbox is open. Email is the fastest way to reach me; I read everything and reply when I can.</div>
+
+        <div class="ct-card ct-left">
+          <div class="ct-glow"></div>
+          <div class="ct-h">Elsewhere</div>
+          <div class="ct-rows">
+            <div class="ct-row">
+              <div><div class="ct-label">Telegram Channel</div><div class="ct-val">t.me/RezkyMcOfficial</div></div>
+              <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg>
+            </div>
+            <div class="ct-row" id="email-row">
+              <div><div class="ct-label">Email</div><div id="email-value" class="ct-val">rezkymaulanaofc@protonmail.com</div></div>
+              <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg>
+            </div>
+            <div class="ct-row">
+              <div><div class="ct-label">GitHub</div><div class="ct-val">github.com/rezkymaulanaidh</div></div>
+              <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg>
+            </div>
+            <div class="ct-row">
+              <div><div class="ct-label">GitHub 2</div><div class="ct-val">github.com/rezkymaulanaidh</div></div>
+              <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg>
+            </div>
+            <div class="ct-row">
+              <div><div class="ct-label">X / Twitter</div><div class="ct-val">@rezkyflura</div></div>
+              <svg class="ct-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9.5 7H17v7.5"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="ct-card ct-right">
+          <div class="ct-h">Send a message</div>
+          <div class="ct-fl" style="left:36px;top:80px">Your name <span class="req">*</span></div>
+          <div class="ct-input" style="left:36px;top:104px;width:800px"></div>
+          <div class="ct-fl" style="left:36px;top:162px">Email <span class="req">*</span></div>
+          <div class="ct-input" style="left:36px;top:186px;width:800px"></div>
+          <div class="ct-fl" style="left:36px;top:244px">Message <span class="req">*</span></div>
+          <div class="ct-input" style="left:36px;top:268px;width:800px;height:96px"></div>
+          <div class="ct-fl" style="left:36px;top:376px">Quick check: what is 5 + 7? <span class="req">*</span></div>
+          <div class="ct-input" style="left:36px;top:400px;width:140px"></div>
+          <div class="ct-hint">Just making sure you are not a robot.</div>
+          <div class="ct-btn">Send message</div>
+        </div>
+      </div>
+
+      <!-- cursor 3 (inside camera: slab coordinates) -->
+      <div id="cursor3" class="cursor">
+        <svg width="34" height="44" viewBox="0 0 34 44"><path d="M0 0 L0 33 L8.5 25 L14.5 39 L20.5 36.5 L14.5 22.5 L26 22 Z" fill="#ffffff" stroke="#151517" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUDIO (SFX + BGM disintesis lokal, tanpa VO) ================= -->
+    <audio id="bgm" class="clip" src="assets/audio/bgm/intro-v2-bgm.mp3" data-start="0" data-duration="30" data-hf-media-start-basis="local" data-track-index="21" data-volume="0.55" data-fade-in="1.2" data-fade-out="2.4"></audio>
+  <audio id="sfx-01" class="clip" src="assets/audio/sfx/intro2-toggle.wav" data-start="2.767" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.55"></audio>
+  <audio id="sfx-02" class="clip" src="assets/audio/sfx/intro2-flip.wav" data-start="2.833" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.6"></audio>
+  <audio id="sfx-03" class="clip" src="assets/audio/sfx/intro2-flip-land.wav" data-start="3.567" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.5"></audio>
+  <audio id="sfx-04" class="clip" src="assets/audio/sfx/intro2-click-soft.wav" data-start="5.567" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.5"></audio>
+  <audio id="sfx-05" class="clip" src="assets/audio/sfx/intro2-scroll.wav" data-start="5.633" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.42"></audio>
+  <audio id="sfx-06" class="clip" src="assets/audio/sfx/intro2-swipe.wav" data-start="6.733" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.38"></audio>
+  <audio id="sfx-07" class="clip" src="assets/audio/sfx/intro2-card-land.wav" data-start="7.200" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.34"></audio>
+  <audio id="sfx-08" class="clip" src="assets/audio/sfx/intro2-swipe.wav" data-start="8.100" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.36"></audio>
+  <audio id="sfx-09" class="clip" src="assets/audio/sfx/intro2-card-land.wav" data-start="8.433" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.32"></audio>
+  <audio id="sfx-10" class="clip" src="assets/audio/sfx/intro2-swipe.wav" data-start="9.333" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.36"></audio>
+  <audio id="sfx-11" class="clip" src="assets/audio/sfx/intro2-card-land.wav" data-start="9.700" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.32"></audio>
+  <audio id="sfx-12" class="clip" src="assets/audio/sfx/intro2-swipe.wav" data-start="10.767" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.36"></audio>
+  <audio id="sfx-13" class="clip" src="assets/audio/sfx/intro2-card-land.wav" data-start="11.100" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.32"></audio>
+  <audio id="sfx-14" class="clip" src="assets/audio/sfx/intro2-swipe.wav" data-start="12.000" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.36"></audio>
+  <audio id="sfx-15" class="clip" src="assets/audio/sfx/intro2-card-land.wav" data-start="12.367" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.34"></audio>
+  <audio id="sfx-16" class="clip" src="assets/audio/sfx/intro2-cut.wav" data-start="13.033" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.5"></audio>
+  <audio id="sfx-17" class="clip" src="assets/audio/sfx/intro2-count.wav" data-start="13.333" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.3"></audio>
+  <audio id="sfx-18" class="clip" src="assets/audio/sfx/intro2-cells.wav" data-start="13.933" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.34"></audio>
+  <audio id="sfx-19" class="clip" src="assets/audio/sfx/intro2-pullback.wav" data-start="17.467" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.4"></audio>
+  <audio id="sfx-20" class="clip" src="assets/audio/sfx/intro2-pins.wav" data-start="19.533" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.4"></audio>
+  <audio id="sfx-21" class="clip" src="assets/audio/sfx/intro2-pin-push.wav" data-start="21.467" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.46"></audio>
+  <audio id="sfx-22" class="clip" src="assets/audio/sfx/intro2-contact-land.wav" data-start="25.500" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.4"></audio>
+  <audio id="sfx-23" class="clip" src="assets/audio/sfx/intro2-email-click.wav" data-start="26.567" data-hf-media-start-basis="local" data-track-index="13" data-volume="0.52"></audio>
+  <audio id="sfx-24" class="clip" src="assets/audio/sfx/intro2-chime.wav" data-start="26.800" data-hf-media-start-basis="local" data-track-index="12" data-volume="0.46"></audio>
+
+</div>
+
+<script src="assets/runtime/motionmaxxing/vendor/gsap.min.js"></script>
+<script src="assets/runtime/motionmaxxing/motion.js"></script>
+<script>
+(function () {
+  /* ---------- GitHub page furniture generated from real data ---------- */
+  /* real 53x7 contribution heatmap sampled from assets/images/gh/github-profile.png
+     (13 active days; account joined 3 weeks ago) */
+  var NZ = [[49,0,2],[51,0,2],[52,0,3],[52,1,4],[50,2,2],[52,2,4],[49,3,4],[49,4,2],[49,5,1],[51,5,1],[49,6,1],[50,6,1],[51,6,3]];
+  NZ.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+  var LVL = { 1: '#033a16', 2: '#196c2e', 3: '#2ea043', 4: '#56d364' };
+  var map = {}, html = '';
+  NZ.forEach(function (e, i) { map[e[0] + '-' + e[1]] = { v: e[2], i: i }; });
+  for (var r = 0; r < 7; r++) {
+    for (var c = 0; c < 53; c++) {
+      var m = map[c + '-' + r];
+      var box = 'left:' + (540 + c * 18) + 'px;top:' + (780 + r * 18) + 'px;';
+      if (m) html += '<div class="gh-cell" id="gc-' + m.i + '" data-v="' + m.v + '" style="' + box + 'background:' + LVL[m.v] + '"></div>';
+      else html += '<div class="gh-cell" style="' + box + '"></div>';
+    }
+  }
+  document.getElementById('gh-grid').innerHTML = html;
+  var mons = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  document.getElementById('gh-mons').innerHTML = mons.map(function (s, i) {
+    return '<div class="gh-mon" style="left:' + Math.round(540 + i * 76.2) + 'px">' + s + '</div>';
+  }).join('');
+
+  /* ---------- film ---------- */
+  var M = Motion.film({ fps: 60, duration: 30, width: 1920, height: 1080, clock: 'smooth' });
+
+  /* scene cuts */
+  M.cut(782,  { hide: ['#s1'], show: ['#s2'], label: 'cut: situs -> GitHub' });
+  M.cut(1530, { hide: ['#s2'], show: ['#s3'], label: 'cut: GitHub -> kontak' });
+
+  /* ================= BEAT 1 : dark hero (0 - 2.87 s) ================= */
+  M.enter('#nav-dark', { at: 0, frames: 16, ease: 'softLand', from: { y: -110, blur: 8 } });
+  M.enter('#w1', { at: 2,  frames: 22, ease: 'softLand', from: { y: 170, blur: 18 } });
+  M.enter('#w2', { at: 8,  frames: 22, ease: 'softLand', from: { y: 170, blur: 18 } });
+  M.enter('#w3', { at: 18, frames: 16, ease: 'popOver',  from: { scale: 0, y: 30, blur: 2 } });
+  M.enter('#sub-dark', { at: 28, frames: 18, ease: 'softLand', from: { y: 38, blur: 8 } });
+  M.enter('#role-dark', { at: 54, frames: 16, ease: 'softLand', from: { y: 26, blur: 6 } });
+  M.enter('#btn-see-dark', { at: 62, frames: 16, ease: 'softLand', from: { y: 34, scale: .92, blur: 6 } });
+  M.enter('#btn-touch-dark', { at: 68, frames: 16, ease: 'softLand', from: { y: 34, scale: .92, blur: 6 } });
+  M.kf('#hero-glow-dark', 'scale', [[0, 1], [174, 1.14]], { ease: 'glide' });
+
+  /* cursor 1: enter -> theme toggle -> click (flip!) -> light hero See projects -> click -> leaves */
+  M.cursor('#cursor1', { keys: [
+    [80, 2160, 1260],
+    [150, 1501, 68],
+    [164, 1503, 72],
+    [252, 1501, 66],
+    [330, 442, 744],
+    [400, 452, 752]
+  ], ease: 'glide' });
+  M.hide('#cursor1', 172);
+  M.show('#cursor1', 252);
+  M.hide('#cursor1', 400);
+  M.press('#cursor1', '#toggle-dark', { at: 166, frames: 4, hold: 2, releaseFrames: 5, release: true, lag: 1,
+    cursorBase: 1, cursorDepth: .82, targetBase: 1, targetDepth: .88 });
+
+  /* the hero moment: the whole page flips in 3D while the camera pulls back, light spills on the studio */
+  M.kf('#slab', 'rotationY', [[0, 0], [170, 0], [202, 184, 'softInOut'], [214, 180, 'softLand']], { fmt: function (v) { return v + 'deg'; } });
+  M.kf('#slab', 'rotationX', [[0, 0], [170, 0], [196, 6, 'softInOut'], [232, 0, 'softLand']], { fmt: function (v) { return v + 'deg'; } });
+  M.kf('#slab', 'y', [[0, 0], [170, 0], [194, -22, 'softInOut'], [226, 0, 'softLand']], { fmt: function (v) { return v + 'px'; } });
+  M.kf('#spill', 'opacity', [[0, 0], [172, 0], [200, .55, 'softInOut'], [214, .95, 'glide'], [236, .55, 'softLand'], [270, .22, 'glide'], [360, .14]]);
+  M.kf('#spill', 'scale', [[172, .8], [214, 1.08, 'softInOut'], [330, 1.2, 'glide']]);
+
+  /* ================= BEAT 2 : light hero -> projects tour ================= */
+  M.press('#cursor1', '#btn-see-light', { at: 334, frames: 4, hold: 2, releaseFrames: 5, release: true, lag: 1,
+    cursorBase: 1, cursorDepth: .82, targetBase: 1, targetDepth: .94 });
+  M.kf('#light-scroll', 'y', [[0, 0], [336, 0], [388, -740, 'softInOut'], [560, -740], [584, -1400, 'softInOut'], [716, -1400], [744, -1500, 'softInOut']],
+    { fmt: function (v) { return v + 'px'; } });
+
+  M.camera('#cam1', [
+    [0,   { scale: 1.24, x: 0,    y: 168.7 }],
+    [44,  { scale: 1.27, x: 0,    y: 168.7 }, 'softLand'],
+    [166, { scale: 1.30, x: 0,    y: 168.7 }],
+    [198, { scale: 0.70, x: 0,    y: 0 },     'softInOut'],
+    [226, { scale: 0.76, x: 0,    y: 0 },     'softLand'],
+    [262, { scale: 1.27, x: 0,    y: 168.7 }, 'softInOut'],
+    [330, { scale: 1.30, x: 0,    y: 168.7 }],
+    [388, { scale: 0.94, x: 0,    y: 0 },     'softInOut'],
+    [404, { scale: 0.955, x: 0,   y: 0 },     'softLand'],
+    [432, { scale: 1.62, x: 594,  y: -21.1 }, 'softInOut'],
+    [486, { scale: 1.64, x: 612,  y: -21.4 }, 'glide'],
+    [506, { scale: 1.62, x: -587, y: -21.1 }, 'softInOut'],
+    [560, { scale: 1.635, x: -575, y: -21.2 }, 'glide'],
+    [582, { scale: 1.62, x: 594,  y: 221.4 }, 'softInOut'],
+    [646, { scale: 1.635, x: 606, y: 221.7 }, 'glide'],
+    [666, { scale: 1.62, x: -587, y: 221.4 }, 'softInOut'],
+    [716, { scale: 1.64, x: -575, y: 221.6 }, 'glide'],
+    [742, { scale: 1.62, x: 594,  y: -442.26 }, 'softInOut'],
+    [782, { scale: 1.645, x: 608, y: -444.5 }, 'glide']
+  ], { origin: '960px 540px', ease: 'glide' });
+
+  /* ================= BEAT 3 : GitHub proof (13.03 - 24.83 s) ================= */
+  M.count('#contrib-count', { at: 800, from: 0, to: 81, frames: 40, seed: 2, round: true });
+  NZ.forEach(function (e, i) {
+    var at = 836 + (e[0] - 49) * 9 + e[1] * 2;
+    M.enter('#gc-' + i, { at: at, frames: 12, ease: 'popOver', from: { scale: .2, y: 6, blur: 2 } });
+  });
+  M.count('#c-commits', { at: 916, from: 0, to: 47, frames: 22, seed: 4, round: true });
+  M.count('#c-repos',   { at: 930, from: 0, to: 5,  frames: 14, seed: 5, round: true });
+
+  M.camera('#cam2', [
+    [782,  { scale: 1.94,  x: -108,   y: -615 }],
+    [806,  { scale: 1.88,  x: -105.3, y: -596 },   'softLand'],
+    [1010, { scale: 1.90,  x: -106.4, y: -602 },   'glide'],
+    [1048, { scale: 0.92,  x: 0,      y: 0 },      'softInOut'],
+    [1080, { scale: 0.935, x: 0,      y: 0 },      'softLand'],
+    [1120, { scale: 0.94,  x: 0,      y: 0 },      'glide'],
+    [1172, { scale: 1.48,  x: -281.2, y: 192.4 },  'softInOut'],
+    [1240, { scale: 1.50,  x: -283.9, y: 194.0 },  'glide'],
+    [1288, { scale: 3.0,   x: 360,    y: 735 },    'softInOut'],
+    [1460, { scale: 3.03,  x: 362,    y: 737 },    'cruise'],
+    [1530, { scale: 3.04,  x: 362,    y: 738 }]
+  ], { origin: '960px 540px', ease: 'glide' });
+
+  /* ================= BEAT 4 : contact CTA (25.5 - 30 s) ================= */
+  M.camera('#cam3', [
+    [1530, { scale: 1.30, x: 150, y: 160 }],
+    [1562, { scale: 1.40, x: 190, y: 182 }, 'softLand'],
+    [1700, { scale: 1.41, x: 193, y: 184 }, 'cruise'],
+    [1800, { scale: 1.41, x: 193, y: 184 }]
+  ], { origin: '960px 540px', ease: 'glide' });
+
+  M.cursor('#cursor3', { keys: [
+    [1538, 1450, 1010],
+    [1590, 585, 627],
+    [1602, 585, 627]
+  ], ease: 'glide' });
+  M.hide('#cursor3', 1640);
+  M.press('#cursor3', '#email-row', { at: 1594, frames: 4, hold: 2, releaseFrames: 5, release: true, lag: 1,
+    cursorBase: 1, cursorDepth: .82, targetBase: 1, targetDepth: .975 });
+  M.kf('#email-row', 'backgroundColor', [[0, 'rgba(131,49,173,0)'], [1594, 'rgba(131,49,173,0)'], [1612, 'rgba(131,49,173,.10)', 'softLand']]);
+  M.kf('#email-value', 'color', [[0, '#1b1b1f'], [1596, '#1b1b1f'], [1610, '#8331ad', 'softLand']]);
+  M.kf('#cta-dot', 'scale', [[0, 1], [1598, 1], [1608, 1.38, 'glide'], [1626, 1, 'softLand']]);
+
+  window.__ready = Motion.loaded().then(function () {
+    if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 24 });
+  });
+})();
+</script>
+</body>
+</html>
