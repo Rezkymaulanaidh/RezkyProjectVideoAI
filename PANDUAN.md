@@ -37,15 +37,17 @@ pilih, tidak perlu mengetik panjang).
 
 ## 3. Bagian yang tetap perlu kamu lakukan sendiri
 
-**Merekam/menyediakan audio.** Ini satu-satunya pekerjaan manual. Agen tidak pernah membuat
-VO, SFX, atau BGM (dan dilarang menjalankan TTS/generator apa pun).
+**Merekam/menyediakan VO.** Ini satu-satunya pekerjaan manual yang wajib dari kamu. Agen
+tidak pernah membuat VO (dilarang TTS/voice cloning). SFX dan BGM instrumental **boleh**
+disintesis agen secara lokal dengan numpy (lisensi bersih, tanpa sampel pihak ketiga) —
+contoh: `scripts/synth-intro-v2-audio.py`.
 
 Taruh file di:
 
 ```
-assets/audio/vo/     # voiceover
-assets/audio/sfx/    # sound effect
-assets/audio/bgm/    # musik latar
+assets/audio/vo/     # voiceover (dari kamu)
+assets/audio/sfx/    # sound effect (boleh disintesis agen)
+assets/audio/bgm/    # musik latar (boleh disintesis agen)
 ```
 
 Aturan penamaan: huruf kecil, tanpa spasi, satu file per segmen kalau mau presisi —

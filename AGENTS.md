@@ -27,12 +27,16 @@ Satu pengecualian resmi (disetujui user 15 Des 2026): **SFX dan BGM instrumental
 video-studio/
 ├── index.html
 ├── compositions/          # satu video = satu .html, JANGAN bikin repo baru
+├── history/               # composition yang sudah ter-render (diarsipkan otomatis oleh CI)
+├── film/                  # STORYBOARD.md + NOTE.md per film
 ├── naskah/                # naskah VO (teks) yang dibuat agen, untuk kamu rekam
+├── scripts/               # generator SFX/BGM lokal (numpy)
 ├── assets/
 │   ├── audio/vo/          # voiceover, diunggah manual oleh user
 │   ├── audio/sfx/         # SFX, diunggah manual oleh user
 │   ├── audio/bgm/         # musik latar, diunggah manual oleh user
 │   ├── images/
+│   ├── runtime/           # runtime motionmaxxing (motion.js + GSAP + font)
 │   └── fonts/
 ├── .agents/skills/        # hasil `npx skills add` (dibaca OpenCode); target selalu .agents/skills
 ├── package.json
@@ -116,6 +120,8 @@ Jangan tanya hal yang bisa kamu putuskan sendiri (nama variabel, warna hex, easi
 5. **QA audio** kalau ada audio kustom: `earshot critique` (lihat bagian 5).
 6. `git add . && git commit && git push`.
 7. Actions merender hanya composition yang berubah; hasil di Artifacts, retensi 7 hari.
+   Setelah render sukses, job `archive` memindahkan composition itu ke `history/`
+   (commit `chore(history): … [skip ci]`), jadi `compositions/` hanya berisi karya aktif.
 8. Laporkan ke user: link run, dan perintah unduh artifact-nya.
 
 
