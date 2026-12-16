@@ -591,6 +591,8 @@
 
   /* ---------- film ---------- */
   var M = Motion.film({ fps: 60, duration: 30, width: 1920, height: 1080, clock: 'smooth' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines.main = window.__timelines.main;
 
   /* scene cuts */
   M.cut(782,  { hide: ['#s1'], show: ['#s2'], label: 'cut: situs -> GitHub' });
