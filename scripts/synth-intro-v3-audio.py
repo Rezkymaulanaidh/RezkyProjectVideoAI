@@ -107,8 +107,8 @@ st = st / peak * 0.72
 
 fi = int(1.0 * SR)
 st[:fi] *= np.linspace(0, 1, fi)[:, None]
-fo = int(1.8 * SR)
-st[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.3
+fo = int(0.9 * SR)
+st[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.15
 
 os.makedirs(BGM, exist_ok=True)
 tmp = os.path.join(BGM, "_intro-v3-bgm.wav")
