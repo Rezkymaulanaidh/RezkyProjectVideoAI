@@ -1,0 +1,11 @@
+Setiap bulan kamu bayar langganan AI. Tapi kuotanya habis, kartu kredit ditolak, dan tagihannya datang dalam dolar?
+
+Padahal kalau kamu cuma butuh satu model untuk satu tugas, bayar banyak langganan itu boros. Apalagi kalau proyekmu masih kecil.
+
+Kenalin, Sakelar. Satu API key untuk lima puluh dua model AI — Claude, GPT, Gemini, DeepSeek, sampai Grok — dari satu saldo rupiah.
+
+Cukup isi saldo lewat QRIS mulai tiga ribu rupiah, tanpa kartu kredit. Bayar sesuai token yang terpakai, harganya jelas dalam rupiah, dan saldonya nggak kedaluwarsa.
+
+Endpoint-nya kompatibel dengan OpenAI, jadi tinggal ganti base URL dan API key. Mau dipakai di Claude Code, coding agent, chatbot, atau aplikasi buatanmu — satu key, semua beres.
+
+Yang paling enak, kamu mulai dari nominal kecil dan lihat sendiri biayanya. Daftar sekarang lewat link referal di bio, dan masukkan kode [KODE_REFERAL] waktu mendaftar. Sakelar — AI-nya banyak, bayarnya rupiah.
