@@ -8,4 +8,4 @@ Cukup isi saldo lewat QRIS mulai tiga ribu rupiah, tanpa kartu kredit. Bayar ses
 
 Endpoint-nya kompatibel dengan OpenAI, jadi tinggal ganti base URL dan API key. Mau dipakai di Claude Code, coding agent, chatbot, atau aplikasi buatanmu — satu key, semua beres.
 
-Yang paling enak, kamu mulai dari nominal kecil dan lihat sendiri biayanya. Daftar sekarang lewat link referal di bio, dan masukkan kode [KODE_REFERAL] waktu mendaftar. Sakelar — AI-nya banyak, bayarnya rupiah.
+Yang paling enak, kamu mulai dari nominal kecil dan lihat sendiri biayanya. Daftar sekarang lewat link referal di bio, https://app.sakelar.ai/?ref=ACS7TZVH. Sakelar — AI-nya banyak, bayarnya rupiah.

@@ -7,7 +7,9 @@
 - Nama file composition nanti: `compositions/sakelar-promo.html`
 - Domain: **sakelar.ai** — satu API untuk 52 model AI, bayar rupiah lewat QRIS
 
-> **Sebelum rekam:** ganti `[KODE_REFERAL]` dengan kode referral kamu. `[LINK_REFERAL]` dipakai di visual/CTA akhir. Kirim link + kode ke agen supaya naskah dan visual dikunci.
+> **Link referal:** https://app.sakelar.ai/?ref=ACS7TZVH · **Kode referal:** ACS7TZVH
+>
+> VO final: `assets/audio/vo/sakelar-promo.mp3` (88,84 dtk, 44,1 kHz mono).
 
 ## Naskah VO (per adegan, perkiraan ±60 detik)
 
@@ -18,7 +20,7 @@
 | 3 | 15.0–25.0 dtk | Reveal | Kenalin, Sakelar. Satu API key untuk lima puluh dua model AI — Claude, GPT, Gemini, DeepSeek, sampai Grok — dari satu saldo rupiah. | "SAKELAR" · "1 API key · 52 model AI" · Claude · GPT · Gemini · DeepSeek · Grok |
 | 4 | 25.0–36.0 dtk | Cara bayar & hemat | Cukup isi saldo lewat QRIS mulai tiga ribu rupiah, tanpa kartu kredit. Bayar sesuai token yang terpakai, harganya jelas dalam rupiah, dan saldonya nggak kedaluwarsa. | "Top-up QRIS mulai Rp3.000" · "Tanpa kartu kredit" · "Bayar per token · saldo tidak kedaluwarsa" |
 | 5 | 36.0–48.0 dtk | Bukti & kompatibilitas | Endpoint-nya kompatibel dengan OpenAI, jadi tinggal ganti base URL dan API key. Mau dipakai di Claude Code, coding agent, chatbot, atau aplikasi buatanmu — satu key, semua beres. | "OpenAI-compatible" · "Ganti base URL + API key" · Claude Code · coding agent · chatbot · aplikasi |
-| 6 | 48.0–60.0 dtk | CTA + referal | Yang paling enak, kamu mulai dari nominal kecil dan lihat sendiri biayanya. Daftar sekarang lewat link referal di bio, dan masukkan kode [KODE_REFERAL] waktu mendaftar. Sakelar — AI-nya banyak, bayarnya rupiah. | "Daftar: [LINK_REFERAL]" · "Kode referal: [KODE_REFERAL]" · "Sakelar — AI-nya banyak, bayarnya rupiah." |
+| 6 | 48.0–60.0 dtk | CTA + referal | Yang paling enak, kamu mulai dari nominal kecil dan lihat sendiri biayanya. Daftar sekarang lewat link referal di bio, https://app.sakelar.ai/?ref=ACS7TZVH. Sakelar — AI-nya banyak, bayarnya rupiah. | "app.sakelar.ai/?ref=ACS7TZVH" · "Kode referal: ACS7TZVH" · "Sakelar — AI-nya banyak, bayarnya rupiah." |
 
 Total perkiraan: **±141 kata** (target natural ±2,3–2,5 kata/detik + jeda; durasi final akan diukur dari file VO dengan `ffprobe` dan timing tiap segmen disesuaikan).
 
