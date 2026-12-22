@@ -1,0 +1,95 @@
+name: audio-qa
+
+# QA audio Earshot untuk MP4 hasil render.
+# Berat (torch + model ~2.2 GB), jadi selalu di runner, tidak pernah di laptop.
+# Gerbang: gagal HANYA kalau verdict critique persis "not launch-grade".
+
+on:
+  workflow_run:
+    workflows: [render]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run ID workflow render (kosong = run terakhir)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  qa:
+    name: earshot critique
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unduh artifact render
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p art
+          if [ -z "${RUN_ID:-}" ]; then
+            RUN_ID="$(gh run list --workflow=render.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+          fi
+          echo "run: $RUN_ID"
+          gh run download "$RUN_ID" -D art -R "$GITHUB_REPOSITORY"
+          find art -name '*.mp4' -print
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache model earshot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/earshot
+            ~/.cache/huggingface
+          key: earshot-${{ runner.os }}-v1
+
+      - name: Pasang earshot (CPU)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "earshot[listen] @ git+https://github.com/Leonxlnx/earshot"
+          earshot doctor --fetch
+
+      - name: Ukur + critique
+        shell: bash
+        run: |
+          set -euo pipefail
+          mp4="$(find art -name '*.mp4' | head -1)"
+          [ -n "$mp4" ] || { echo "Tidak ada mp4 di artifact"; exit 1; }
+          {
+            echo "### Earshot — $(basename "$mp4")"
+            echo '```'
+            earshot measure "$mp4" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          earshot critique "$mp4" > critique.txt 2>&1 || true
+          {
+            echo '### Scorecard'
+            echo '```'
+            cat critique.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gerbang verdict
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -qiE '(^|[^a-z])not launch-grade' critique.txt; then
+            echo "::error::Earshot: not launch-grade — jangan lanjut."
+            exit 1
+          fi
+          echo "Lolos gerbang (bukan not launch-grade)."

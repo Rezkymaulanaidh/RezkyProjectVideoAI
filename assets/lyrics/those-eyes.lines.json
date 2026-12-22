@@ -1,0 +1,101 @@
+{
+  "slug": "those-eyes",
+  "duration": 30,
+  "chorusAt": 0,
+  "matchRate": 0,
+  "lines": [
+    {
+      "start": 1,
+      "end": 4.522,
+      "text": "Those eyes",
+      "words": [
+        {
+          "text": "Those",
+          "start": 1,
+          "end": 3.348
+        },
+        {
+          "text": "eyes",
+          "start": 3.348,
+          "end": 4.522
+        }
+      ]
+    },
+    {
+      "start": 4.522,
+      "end": 10.391,
+      "text": "lirik menyusul",
+      "words": [
+        {
+          "text": "lirik",
+          "start": 4.522,
+          "end": 6.87
+        },
+        {
+          "text": "menyusul",
+          "start": 6.87,
+          "end": 10.391
+        }
+      ]
+    },
+    {
+      "start": 10.391,
+      "end": 19.783,
+      "text": "taruh teks asli di sini",
+      "words": [
+        {
+          "text": "taruh",
+          "start": 10.391,
+          "end": 12.739
+        },
+        {
+          "text": "teks",
+          "start": 12.739,
+          "end": 13.913
+        },
+        {
+          "text": "asli",
+          "start": 13.913,
+          "end": 16.261
+        },
+        {
+          "text": "di",
+          "start": 16.261,
+          "end": 17.435
+        },
+        {
+          "text": "sini",
+          "start": 17.435,
+          "end": 19.783
+        }
+      ]
+    },
+    {
+      "start": 19.783,
+      "end": 28,
+      "text": "satu baris satu layar",
+      "words": [
+        {
+          "text": "satu",
+          "start": 19.783,
+          "end": 22.13
+        },
+        {
+          "text": "baris",
+          "start": 22.13,
+          "end": 24.478
+        },
+        {
+          "text": "satu",
+          "start": 24.478,
+          "end": 26.826
+        },
+        {
+          "text": "layar",
+          "start": 26.826,
+          "end": 28
+        }
+      ]
+    }
+  ]
+}

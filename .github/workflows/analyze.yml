@@ -1,0 +1,151 @@
+name: analyze-song
+
+# Dipicu saat mp3 lagu masuk, atau saat teks lirik berubah.
+# Tugasnya: transkripsi word-level (whisper) + analisis struktur lagu,
+# lalu menyelaraskan lirik dan membangun ulang composition.
+# Semua di runner GitHub — laptop tidak menghitung apa pun.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/audio/song/**"
+      - "naskah/*lirik*.md"
+      - "scripts/lyric-sync.mjs"
+      - ".github/workflows/analyze.yml"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Slug lagu (nama file tanpa .mp3)"
+        required: false
+        default: "those-eyes"
+
+concurrency:
+  group: analyze-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    name: transkripsi + sinkron lirik
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Pastikan ffmpeg ada
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - run: npm ci --no-audit --no-fund
+
+      # Model whisper + model audio HyperFrames ikut di-cache antar run.
+      - name: Cache model HyperFrames
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hyperframes
+          key: hf-models-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: hf-models-${{ runner.os }}-
+
+      - name: Tentukan lagu
+        id: song
+        shell: bash
+        run: |
+          set -euo pipefail
+          slug="${{ inputs.slug }}"
+          if [ -z "$slug" ]; then
+            slug="$(git ls-files 'assets/audio/song/*.mp3' | head -1 | xargs -r basename | sed 's/\.mp3$//')"
+          fi
+          if [ -z "$slug" ] || [ ! -f "assets/audio/song/${slug}.mp3" ]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "Lagu belum ada di assets/audio/song/. Dilewati." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "found=true" >> "$GITHUB_OUTPUT"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "file=assets/audio/song/${slug}.mp3" >> "$GITHUB_OUTPUT"
+          echo "durasi: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "assets/audio/song/${slug}.mp3") detik"
+
+      # Model transkripsi (parakeet) diunduh sekali, lalu ikut cache di atas.
+      - name: Siapkan model transkripsi
+        if: steps.song.outputs.found == 'true'
+        continue-on-error: true
+        shell: bash
+        run: npx hyperframes models install parakeet
+
+      - name: Analisis struktur lagu
+        if: steps.song.outputs.found == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/lyrics
+          npx hyperframes audio "${{ steps.song.outputs.file }}" \
+            --only sections,beats,downbeats,bpm,onsets \
+            --json > "assets/lyrics/${{ steps.song.outputs.slug }}.analysis.json"
+
+      - name: Transkripsi word-level
+        if: steps.song.outputs.found == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -uo pipefail
+          slug="${{ steps.song.outputs.slug }}"
+          out="assets/lyrics/${slug}.words.json"
+          npx hyperframes transcribe "${{ steps.song.outputs.file }}" \
+            --language en \
+            --timeout 1800000 \
+            --json > "$out" 2> transcribe.log || true
+          tail -n 10 transcribe.log || true
+          # Kalau transkripsi gagal/kosong, kosongkan agar generator memakai estimasi suku kata.
+          if ! jq -e '((.words // .segments // []) | length) > 0' "$out" >/dev/null 2>&1; then
+            echo "Transkripsi tidak tersedia — generator memakai estimasi suku kata." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo '{"words":[]}' > "$out"
+          fi
+
+      - name: Sinkronkan lirik -> composition
+        if: steps.song.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          slug="${{ steps.song.outputs.slug }}"
+          lyrics="naskah/${slug}-lirik.md"
+          if [ ! -f "$lyrics" ]; then
+            echo "Lirik belum ada: $lyrics" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/lyric-sync.mjs --slug "$slug" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Ringkasan struktur
+        if: steps.song.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          f="assets/lyrics/${{ steps.song.outputs.slug }}.analysis.json"
+          {
+            echo "### Struktur lagu"
+            jq -r '(.bpm // empty) | "BPM: \(.)"' "$f" 2>/dev/null || true
+            jq -r '(.sections // [])[] | "- \(.start|tostring)s → \(.end|tostring)s  \(.label // "")"' "$f" 2>/dev/null || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit hasil analisis
+        if: steps.song.outputs.found == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Tidak ada perubahan."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/lyrics compositions
+          git commit -m "feat(lyrics): transkripsi + sinkron lirik ${{ steps.song.outputs.slug }}"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

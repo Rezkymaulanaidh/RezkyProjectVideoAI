@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>those-eyes-lyric</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    html, body { margin: 0; background: #0a0a0b; }
+    * { box-sizing: border-box; }
+
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(120% 80% at 50% 18%, #2a2b2e 0%, #121214 55%, #08080a 100%);
+      font-family: "Playfair Display", "EB Garamond", serif;
+      color: #ecedef;
+    }
+
+    #bg { position: absolute; inset: 0; z-index: 1; }
+    .plate { position: absolute; inset: 0; }
+    .plate img {
+      position: absolute; left: 0; top: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: grayscale(0.88) contrast(1.1) brightness(0.52);
+      transform-origin: 50% 45%;
+    }
+
+    #wash {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(6,6,10,0.82) 0%, rgba(6,6,10,0.18) 32%, rgba(6,6,10,0.30) 62%, rgba(4,4,7,0.90) 100%),
+        radial-gradient(60% 42% at 50% 52%, rgba(236,238,242,0.09) 0%, rgba(236,238,242,0) 70%);
+    }
+
+    #bokeh {
+      position: absolute; inset: -12%; z-index: 3; pointer-events: none;
+      mix-blend-mode: screen;
+    }
+    .bk { position: absolute; border-radius: 50%; }
+
+    #vignette {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      background: radial-gradient(78% 62% at 50% 48%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.62) 100%);
+    }
+
+    #grain {
+      position: absolute; inset: -8%; z-index: 5; pointer-events: none;
+      opacity: 0.10; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.55'/></svg>");
+      background-size: 180px 180px;
+    }
+
+    #stage {
+      position: absolute; inset: 0; z-index: 10;
+      perspective: 1100px;
+      perspective-origin: 50% 46%;
+    }
+
+    .line {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      padding: 0 96px;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+    .line .inner {
+      transform-origin: 50% 50%;
+      transform-style: preserve-3d;
+      font-size: 96px;
+      line-height: 1.06;
+      font-weight: 700;
+      letter-spacing: -0.012em;
+      text-wrap: balance;
+      text-shadow:
+        0 0 20px rgba(255,255,255,0.30),
+        0 0 54px rgba(255,255,255,0.14),
+        0 10px 28px rgba(0,0,0,0.55),
+        0 26px 60px rgba(0,0,0,0.45);
+    }
+
+    .w { display: inline-block; will-change: transform, color; color: #cfd2d6; }
+    .w.lit {
+      color: #ffffff;
+      text-shadow:
+        0 0 10px rgba(255,255,255,0.95),
+        0 0 28px rgba(255,255,255,0.75),
+        0 0 64px rgba(255,255,255,0.5),
+        0 0 120px rgba(255,255,255,0.28),
+        0 18px 44px rgba(0,0,0,0.5);
+    }
+
+    #title, #outro {
+      position: absolute; left: 0; right: 0; z-index: 20;
+      text-align: center; padding: 0 96px;
+      perspective: 900px;
+    }
+    #title { top: 15%; transform: translateY(-50%); }
+    #outro { top: 50%; transform: translateY(-50%); }
+    #title .inner, #outro .inner { transform-origin: 50% 50%; }
+
+    .t1 {
+      font-size: 118px; font-weight: 900; letter-spacing: -0.02em;
+      line-height: 0.98; color: #f7f8f9;
+      text-shadow: 0 18px 50px rgba(0,0,0,0.65);
+    }
+    .t2 {
+      margin-top: 26px;
+      font-family: Inter, sans-serif;
+      font-size: 25px; font-weight: 500;
+      letter-spacing: 0.42em; text-transform: uppercase;
+      color: rgba(236,237,239,0.52);
+    }
+    .o1 {
+      font-size: 64px; font-weight: 700; font-style: italic;
+      letter-spacing: 0.01em; color: rgba(247,248,249,0.95);
+      text-shadow: 0 0 18px rgba(255,255,255,0.35), 0 0 50px rgba(255,255,255,0.16), 0 12px 34px rgba(0,0,0,0.6);
+    }
+    .o2 {
+      margin-top: 22px;
+      font-family: Inter, sans-serif;
+      font-size: 22px; font-weight: 500;
+      letter-spacing: 0.34em; text-transform: uppercase;
+      color: rgba(236,237,239,0.42);
+    }
+
+    #watermark {
+      position: absolute; right: 96px; bottom: 148px; z-index: 30;
+      font-family: Inter, sans-serif;
+      font-size: 22px; font-weight: 500;
+      letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap;
+      color: rgba(236,237,239,0.9);
+      text-shadow: 0 2px 14px rgba(0,0,0,0.65);
+      opacity: 0.38;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- keep-active: true — composition ini tidak dipindah ke history/ oleh CI -->
+  <div id="root"
+       data-composition-id="those-eyes-lyric"
+       data-start="0"
+       data-duration="30"
+       data-width="1080"
+       data-height="1920"
+       data-fps="60">
+
+    <div id="bg">
+      <div class="plate clip" id="plate-0" data-start="0.00" data-duration="7.40" data-track-index="0">
+        <img src="assets/images/those-eyes/01.jpg" alt="" />
+      </div>
+      <div class="plate clip" id="plate-1" data-start="5.90" data-duration="7.40" data-track-index="0">
+        <img src="assets/images/those-eyes/02.jpg" alt="" />
+      </div>
+      <div class="plate clip" id="plate-2" data-start="11.80" data-duration="7.40" data-track-index="0">
+        <img src="assets/images/those-eyes/03.jpg" alt="" />
+      </div>
+      <div class="plate clip" id="plate-3" data-start="17.70" data-duration="7.40" data-track-index="0">
+        <img src="assets/images/those-eyes/04.jpg" alt="" />
+      </div>
+    </div>
+    <div id="wash"></div>
+    <div id="bokeh" data-layout-allow-overflow>
+      <div class="bk" id="bk-0" style="left:31%;top:91%;width:286px;height:286px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.21;filter:blur(41px)"></div>
+      <div class="bk" id="bk-1" style="left:58%;top:12%;width:147px;height:147px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.11;filter:blur(21px)"></div>
+      <div class="bk" id="bk-2" style="left:86%;top:74%;width:174px;height:174px;background:radial-gradient(circle, rgba(142,145,150,0.55) 0%, rgba(142,145,150,0) 68%);opacity:0.06;filter:blur(25px)"></div>
+      <div class="bk" id="bk-3" style="left:11%;top:18%;width:188px;height:188px;background:radial-gradient(circle, rgba(142,145,150,0.55) 0%, rgba(142,145,150,0) 68%);opacity:0.10;filter:blur(27px)"></div>
+      <div class="bk" id="bk-4" style="left:94%;top:10%;width:238px;height:238px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.12;filter:blur(34px)"></div>
+      <div class="bk" id="bk-5" style="left:72%;top:54%;width:226px;height:226px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.13;filter:blur(32px)"></div>
+      <div class="bk" id="bk-6" style="left:13%;top:87%;width:231px;height:231px;background:radial-gradient(circle, rgba(142,145,150,0.55) 0%, rgba(142,145,150,0) 68%);opacity:0.22;filter:blur(33px)"></div>
+      <div class="bk" id="bk-7" style="left:88%;top:20%;width:329px;height:329px;background:radial-gradient(circle, rgba(142,145,150,0.55) 0%, rgba(142,145,150,0) 68%);opacity:0.07;filter:blur(47px)"></div>
+      <div class="bk" id="bk-8" style="left:16%;top:67%;width:249px;height:249px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.20;filter:blur(36px)"></div>
+      <div class="bk" id="bk-9" style="left:19%;top:92%;width:75px;height:75px;background:radial-gradient(circle, rgba(142,145,150,0.55) 0%, rgba(142,145,150,0) 68%);opacity:0.15;filter:blur(11px)"></div>
+      <div class="bk" id="bk-10" style="left:26%;top:65%;width:339px;height:339px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.12;filter:blur(48px)"></div>
+      <div class="bk" id="bk-11" style="left:59%;top:7%;width:343px;height:343px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.09;filter:blur(49px)"></div>
+      <div class="bk" id="bk-12" style="left:52%;top:13%;width:267px;height:267px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.21;filter:blur(38px)"></div>
+      <div class="bk" id="bk-13" style="left:42%;top:40%;width:334px;height:334px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.21;filter:blur(48px)"></div>
+      <div class="bk" id="bk-14" style="left:36%;top:78%;width:306px;height:306px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.08;filter:blur(44px)"></div>
+      <div class="bk" id="bk-15" style="left:16%;top:0%;width:120px;height:120px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.23;filter:blur(17px)"></div>
+      <div class="bk" id="bk-16" style="left:49%;top:20%;width:205px;height:205px;background:radial-gradient(circle, rgba(238,240,244,0.55) 0%, rgba(238,240,244,0) 68%);opacity:0.08;filter:blur(29px)"></div>
+      <div class="bk" id="bk-17" style="left:42%;top:14%;width:271px;height:271px;background:radial-gradient(circle, rgba(142,145,150,0.55) 0%, rgba(142,145,150,0) 68%);opacity:0.08;filter:blur(39px)"></div>
+    </div>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+
+    <div id="stage" data-layout-allow-overflow>
+      <div class="line clip" id="line-0" data-start="1.00" data-duration="3.52" data-track-index="2">
+        <div class="inner" id="inner-0"><span class="w" id="w-0-0">Those</span> <span class="w" id="w-0-1">eyes</span></div>
+      </div>
+      <div class="line clip" id="line-1" data-start="4.52" data-duration="5.87" data-track-index="2">
+        <div class="inner" id="inner-1"><span class="w" id="w-1-0">lirik</span> <span class="w" id="w-1-1">menyusul</span></div>
+      </div>
+      <div class="line clip" id="line-2" data-start="10.39" data-duration="9.39" data-track-index="2">
+        <div class="inner" id="inner-2"><span class="w" id="w-2-0">taruh</span> <span class="w" id="w-2-1">teks</span> <span class="w" id="w-2-2">asli</span> <span class="w" id="w-2-3">di</span> <span class="w" id="w-2-4">sini</span></div>
+      </div>
+      <div class="line clip" id="line-3" data-start="19.78" data-duration="8.22" data-track-index="2">
+        <div class="inner" id="inner-3"><span class="w" id="w-3-0">satu</span> <span class="w" id="w-3-1">baris</span> <span class="w" id="w-3-2">satu</span> <span class="w" id="w-3-3">layar</span></div>
+      </div>
+    </div>
+
+    <div id="title" class="clip" data-start="0" data-duration="3.4" data-track-index="3">
+      <div class="inner">
+        <div class="t1">Those Eyes</div>
+        <div class="t2">New West</div>
+      </div>
+    </div>
+
+    <div id="outro" class="clip" data-start="27.40" data-duration="2.6" data-track-index="4">
+      <div class="inner">
+        <div class="o1">Those Eyes</div>
+        <div class="o2">New West</div>
+      </div>
+    </div>
+
+    <div id="watermark">@sipalingmusik</div>
+
+    <audio id="song" class="clip"
+           src="assets/audio/song/those-eyes.mp3"
+           data-start="0"
+           data-duration="30"
+           data-media-start="0"
+           data-volume="1"
+           data-fade-in="0.5"
+           data-fade-out="1.5"></audio>
+  </div>
+
+  <script>
+    const LINES = [{"i":0,"s":1,"e":4.522,"w":[{"id":"w-0-0","s":1,"e":3.348},{"id":"w-0-1","s":3.348,"e":4.522}]},{"i":1,"s":4.522,"e":10.391,"w":[{"id":"w-1-0","s":4.522,"e":6.87},{"id":"w-1-1","s":6.87,"e":10.391}]},{"i":2,"s":10.391,"e":19.783,"w":[{"id":"w-2-0","s":10.391,"e":12.739},{"id":"w-2-1","s":12.739,"e":13.913},{"id":"w-2-2","s":13.913,"e":16.261},{"id":"w-2-3","s":16.261,"e":17.435},{"id":"w-2-4","s":17.435,"e":19.783}]},{"i":3,"s":19.783,"e":28,"w":[{"id":"w-3-0","s":19.783,"e":22.13},{"id":"w-3-1","s":22.13,"e":24.478},{"id":"w-3-2","s":24.478,"e":26.826},{"id":"w-3-3","s":26.826,"e":28}]}];
+    const tl = gsap.timeline({ paused: true });
+
+    // ---- latar: dorongan pelan + crossfade antar plate
+    const plates = gsap.utils.toArray(".plate");
+    plates.forEach((plate, i) => {
+      const img = plate.querySelector("img");
+      const start = Number(plate.dataset.start);
+      const dur = Number(plate.dataset.duration);
+      tl.fromTo(plate, { opacity: i === 0 ? 1 : 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, Math.max(0, start - 0.45));
+      if (img) {
+        tl.fromTo(img, { scale: 1.05, xPercent: i % 2 ? 1.5 : -1.5 }, { scale: 1.16, xPercent: i % 2 ? -1.5 : 1.5, duration: dur + 0.6, ease: "none" }, start);
+      }
+      if (i < plates.length - 1) {
+        tl.to(plate, { opacity: 0, duration: 0.9, ease: "power2.inOut" }, start + dur - 0.45);
+      }
+    });
+
+    // ---- napas cahaya + grain bergerak (biar tidak pernah statis)
+    tl.fromTo("#wash", { opacity: 0.75 }, { opacity: 1, duration: 15.00, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+    tl.fromTo("#grain", { backgroundPosition: "0px 0px" }, { backgroundPosition: "180px 140px", duration: 30.00, ease: "none" }, 0);
+
+    // ---- bokeh melayang: lapisan kedalaman (besar + buram = dekat, kecil = jauh)
+    gsap.utils.toArray(".bk").forEach((el, i) => {
+      const dir = i % 2 ? 1 : -1;
+      const dx = (34 + (i % 5) * 22) * dir;
+      const dy = (48 + (i % 4) * 30) * -dir;
+      const baseOp = parseFloat(el.style.opacity) || 0.1;
+      tl.fromTo(el, { x: -dx * 0.45, y: dy * 0.45, scale: 0.92 }, { x: dx, y: -dy, scale: 1.1, duration: 30.00, ease: "sine.inOut" }, 0);
+      tl.fromTo(el, { opacity: baseOp }, { opacity: Math.min(0.34, baseOp * 1.7), duration: 10.00, ease: "sine.inOut", yoyo: true, repeat: 2 }, 0);
+    });
+
+    // ---- judul pembuka
+    tl.fromTo("#title .t1", { opacity: 0, y: 54, rotateX: -38, filter: "blur(14px)" }, { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: 1.05, ease: "power3.out" }, 0.25);
+    tl.fromTo("#title .t2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out" }, 0.85);
+    tl.to("#title .inner", { opacity: 0, y: -34, filter: "blur(10px)", duration: 0.55, ease: "power2.in" }, 2.85);
+
+    // ---- baris lirik
+    LINES.forEach((L) => {
+      const line = document.getElementById("line-" + L.i);
+      const inner = document.getElementById("inner-" + L.i);
+      if (!line) return;
+      const enter = Math.max(0.2, L.s - 0.18);
+      tl.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "none" }, enter);
+      tl.fromTo(inner,
+        { y: 64, rotateX: -34, rotateY: 7, scale: 0.94, filter: "blur(12px)" },
+        { y: 0, rotateX: 0, rotateY: 0, scale: 1, filter: "blur(0px)", duration: 0.78, ease: "power3.out" },
+        enter);
+      tl.to(inner, { y: -46, rotateX: 16, scale: 0.97, filter: "blur(10px)", duration: 0.5, ease: "power2.in" }, Math.max(enter + 0.3, L.e - 0.46));
+      tl.to(line, { opacity: 0, duration: 0.14, ease: "none" }, Math.max(enter + 0.3, L.e - 0.16));
+
+      L.w.forEach((w) => {
+        const el = document.getElementById(w.id);
+        if (!el) return;
+        tl.to(el, { color: "#ffffff", scale: 1.06, duration: 0.12, ease: "power2.out" }, Math.max(0, w.s - 0.02));
+        tl.to(el, { color: "#cfd2d6", scale: 1, duration: 0.18, ease: "power2.inOut" }, Math.max(0.02, w.e - 0.04));
+      });
+    });
+
+    // ---- penutup
+    tl.fromTo("#outro .inner", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }, 27.80);
+    tl.to("#outro .inner", { opacity: 0, duration: 0.5, ease: "power2.in" }, 29.45);
+
+    // ---- watermark akun (kecil, transparan, di pojok kanan bawah)
+    tl.fromTo("#watermark", { opacity: 0 }, { opacity: 0.38, duration: 0.9, ease: "power2.out" }, 0.6);
+    tl.to("#watermark", { opacity: 0, duration: 0.45, ease: "power2.in" }, 29.50);
+
+    window.__timelines["those-eyes-lyric"] = tl;
+  </script>
+</body>
+</html>
