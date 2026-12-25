@@ -89,11 +89,24 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           earshot critique "$mp4" > critique.txt 2>&1 || true
           {
+            echo '----- critique.txt -----'
+            cat critique.txt
+            echo '----- end critique.txt -----'
+          }
+          {
             echo '### Scorecard'
             echo '```'
             cat critique.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Unggah scorecard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: earshot-critique-${{ github.run_id }}
+          path: critique.txt
+          retention-days: 7
 
       - name: Gerbang verdict
         shell: bash
