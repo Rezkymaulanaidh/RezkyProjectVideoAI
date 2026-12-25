@@ -1,0 +1,9 @@
+Bansos turun! Bukan beras, bukan sembako — tapi satu miliar token AI. Gratis. Beneran, satu miliar.
+
+Biasanya mau coba model AI baru, dompet kena dulu. Langganan mahal, bayar pakai dolar, kuota habis di tengah kerjaan. Padahal kamu cuma butuh satu model buat satu tugas.
+
+Nah, Sakelar turun tangan. Bansos satu miliar token buat DeepSeek V4.1 Flash 1214 versi gratis. Nama modelnya: deepseek-v4.1-flash-1214:free. Gratis di Sakelar selama kuota masih ada.
+
+Caranya gampang. Ambil API key di sakelar.ai, salin nama modelnya, tempel ke aplikasi atau agent kamu. Endpoint-nya kompatibel OpenAI — tinggal ganti base URL dan API key. Mau di Claude Code, chatbot, atau proyekmu sendiri? Satu key, langsung jalan.
+
+Tapi inget, namanya juga bansos — kuotanya terbatas, dan cuma selama masih ada. Jadi mumpung belum habis, buruan ambil di sakelar.ai lewat link di bio, kode referal ACS7TZVH, atau scan QR di layar. Sakelar — AI-nya banyak, bayarnya rupiah.
